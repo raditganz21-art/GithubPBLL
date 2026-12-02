@@ -1,0 +1,258 @@
+{
+  "updated_at": "2026-12-02",
+  "events": [
+    {
+      "id": "fstival-2-0-ui-ux",
+      "type": "lomba",
+      "title": "FSTIVAL 2.0 UI/UX Design Competition",
+      "organizer": "HIMTEKBI",
+      "description": "Lomba UI/UX Design untuk siswa/i SMA/SMK sederajat dan mahasiswa/i aktif di seluruh Indonesia. Pilih salah satu sub tema dan buat solusinya.",
+      "theme": "Transforming Concept into Reality",
+      "sub_themes": [
+        "Kesehatan",
+        "Pendidikan",
+        "Layanan Publik",
+        "UMKM"
+      ],
+      "participants": [
+        "SMA/SMK Sederajat",
+        "Mahasiswa"
+      ],
+      "prize": {
+        "total": "IDR 3.000.000 (Piala, Sertifikat, Uang Pembinaan) + Beasiswa puluhan juta (khusus SMA/SMK sederajat)"
+      },
+      "registration_fee": {
+        "sma_smk_sederajat": {
+          "gelombang_1": 30000,
+          "gelombang_2": 45000
+        },
+        "mahasiswa": {
+          "gelombang_1": 50000,
+          "gelombang_2": 65000
+        }
+      },
+      "timeline": [
+        {
+          "name": "Pendaftaran Gelombang 1",
+          "start": "2026-10-28",
+          "end": "2026-11-17"
+        },
+        {
+          "name": "Pendaftaran Gelombang 2",
+          "start": "2026-11-18",
+          "end": "2026-12-05"
+        },
+        {
+          "name": "Pengumuman",
+          "date": "2026-12-06"
+        },
+        {
+          "name": "Pengumuman Finalis",
+          "date": "2026-12-08"
+        },
+        {
+          "name": "Technical Meet Finalis",
+          "date": "2026-12-09"
+        },
+        {
+          "name": "Presentasi Final",
+          "date": "2026-12-10"
+        }
+      ],
+      "requirements": [
+        "Peserta merupakan siswa/i SMA/SMK sederajat dan mahasiswa/i aktif di Indonesia yang dibuktikan dengan kartu pelajar/mahasiswa.",
+        "Peserta membentuk tim terdiri dari minimal 2 orang dan maksimal 3 orang dari sekolah atau instansi yang sama.",
+        "Karya harus orisinal dan belum pernah dipublikasikan maupun diikutsertakan dalam lomba lain.",
+        "Karya harus menggunakan aplikasi Figma."
+      ],
+      "links": {
+        "registration": "https://bit.ly/PendaftaranFSTIVAL_2-0",
+        "guidebook": "https://bit.ly/GuideBookFSTIVAL"
+      },
+      "contact": {
+        "name": "Zakariya",
+        "whatsapp": "087886131356"
+      }
+    },
+    {
+      "id": "lomba-kti-kebijakan-publik-2026",
+      "type": "lomba",
+      "title": "Lomba Karya Tulis Ilmiah 2026/2027",
+      "organizer": "Pemuda Berintegritas Indonesia & Integrity Press",
+      "theme": "Kebijakan Publik dan Governansi: Upaya untuk Menjawab Tantangan dan Mewujudkan Kemakmuran",
+      "sub_themes": [
+        "Pemerintahan Desa & Daerah",
+        "Inovasi Publik & Program Berkelanjutan",
+        "Partisipasi & Keterlibatan Masyarakat",
+        "Governansi Bencana & Konflik",
+        "Governansi Kearifan Lokal & Masyarakat Adat"
+      ],
+      "prize": {
+        "juara_1": "Trophy + Medali + Piagam + Bonus Uang Saku + Publikasi di Jurnal Ilmiah (Open Access)",
+        "juara_2": "Trophy + Medali + Piagam + Bonus Uang Saku + Publikasi di Jurnal Ilmiah (Open Access)",
+        "juara_3": "Trophy + Medali + Piagam + Bonus Uang Saku + Publikasi di Jurnal Ilmiah (Open Access)",
+        "harapan_1": "Piagam + Publikasi di Jurnal Ilmiah (Open Access)",
+        "harapan_2": "Piagam + Publikasi di Jurnal Ilmiah (Open Access)",
+        "harapan_3": "Piagam + Publikasi di Jurnal Ilmiah (Open Access)",
+        "top_10": "Piagam + Publikasi di Jurnal Ilmiah (Open Access)",
+        "peserta": "Sertifikat Partisipasi"
+      },
+      "registration_fee": {
+        "gelombang_1": 65000,
+        "gelombang_2": 65000,
+        "gelombang_3": 100000,
+        "note": "Biaya KTI processing charge"
+      },
+      "timeline": [
+        {
+          "name": "Pendaftaran Gelombang 1",
+          "start": "2026-11-17",
+          "end": "2026-11-26"
+        },
+        {
+          "name": "Pendaftaran Gelombang 2",
+          "start": "2026-11-27",
+          "end": "2026-12-18"
+        },
+        {
+          "name": "Pendaftaran Gelombang 3",
+          "start": "2026-12-18",
+          "end": "2026-12-28"
+        },
+        {
+          "name": "Pengumpulan Naskah Final",
+          "date": "2026-12-29"
+        },
+        {
+          "name": "Peninjauan Naskah",
+          "start": "2026-12-30",
+          "end": "2027-01-20"
+        },
+        {
+          "name": "Penetapan Pemenang",
+          "date": "2027-01-21"
+        },
+        {
+          "name": "Revisi dan Submit",
+          "start": "2027-01-25",
+          "end": "sampai terbit"
+        }
+      ],
+      "requirements": [
+        "Peserta merupakan mahasiswa aktif S1/D3/D4.",
+        "Peserta dapat merupakan perorangan atau kelompok, maksimal 3 orang, dengan 1 naskah.",
+        "Pendaftaran dapat dilakukan dibuka, dan naskah dapat dikumpulkan pada tanggal pengumpulan yang ditentukan.",
+        "Naskah yang dikirimkan belum pernah dipublikasikan dan tidak sedang dikirimkan pada lomba lain.",
+        "Naskah ditulis sesuai dengan panduan (template yang sudah ditentukan)."
+      ],
+      "links": {
+        "registration": "https://forms.gle/HuirHh8jzKnNzu1H7",
+        "guidebook": "https://q.me-qr.com/uuyz0ztq"
+      },
+      "contact": {
+        "name": "Marahubung",
+        "whatsapp": "0813-3702-453"
+      }
+    },
+    {
+      "id": "webinar-imde-kreatif-tanpa-batas",
+      "type": "webinar",
+      "title": "Webinar Kreatif Tanpa Batas, Karier Tanpa Sekat",
+      "organizer": "IMDE",
+      "speaker": "Kezia Yemima Tuju, CEO 360 Creative",
+      "topics": [
+        "Video kreatif",
+        "AI",
+        "Peluang karier industri media"
+      ],
+      "date": "2026-12-04",
+      "time": "14:30-16:30 WIB",
+      "location": "Online via Zoom (ID 860 3880 4215, kode sandi 123)",
+      "fee": "Gratis",
+      "certificate": "E-Sertifikat untuk peserta",
+      "links": {
+        "registration": "https://bit.ly/openhouseimde2026"
+      }
+    },
+    {
+      "id": "digital-finance-it-specialist-bcap-koica",
+      "type": "pelatihan",
+      "title": "Digital Finance IT Specialist Training Program - Batch 1",
+      "organizer": "PT BCCard Asia Pacific (BCAP) & KOICA",
+      "description": "Pelatihan IT gratis tanpa biaya: Software Development, Payment Systems, Database, IT Security, dan AI.",
+      "participants": [
+        "Mahasiswa jurusan IT",
+        "Fresh graduate (maks. 2 tahun)"
+      ],
+      "training_period": {
+        "start": "2027-01",
+        "end": "2027-06"
+      },
+      "format": "Hybrid (online & offline)",
+      "location": "Cranium Tower, Cideng, Jakarta Pusat",
+      "benefits": [
+        "Laptop (saat program offline)",
+        "Learning materials",
+        "Mentoring",
+        "Sertifikat",
+        "Real case study"
+      ],
+      "fee": "Gratis (kuota terbatas)",
+      "registration_deadline": "2026-12-04",
+      "links": {
+        "information": "https://bit.ly/4yvYmJG",
+        "registration": "https://forms.gle/aqTmTpAFejxjArPx6"
+      }
+    },
+    {
+      "id": "open-recruitment-tangan-terbuka-2027",
+      "type": "open_recruitment",
+      "title": "Open Recruitment Tangan Terbuka 2027",
+      "organizer": "Tangan Terbuka",
+      "positions": [
+        "Events & Organizing",
+        "Finance",
+        "Photo & Videography",
+        "Graphic Design",
+        "Website Development",
+        "3D Modelling",
+        "Curriculum"
+      ],
+      "fee": "Gratis",
+      "timeline": [
+        {
+          "name": "Open Registration",
+          "start": "2026-11-20",
+          "end": "2026-12-26"
+        },
+        {
+          "name": "Interviews",
+          "start": "2026-12-28",
+          "end": "2027-01-16"
+        },
+        {
+          "name": "Internship Period",
+          "start": "2027-01-18",
+          "end": "2027-02-20"
+        },
+        {
+          "name": "Full Member Announcement",
+          "date": "2027-02-26"
+        }
+      ],
+      "links": {
+        "information": "https://www.instagram.com/p/Df_Yq-_E_b1/"
+      },
+      "contact": [
+        {
+          "name": "Aurel",
+          "phone": "0895-0458-9392"
+        },
+        {
+          "name": "Derwin",
+          "phone": "0811-250-355"
+        }
+      ]
+    }
+  ]
+}
