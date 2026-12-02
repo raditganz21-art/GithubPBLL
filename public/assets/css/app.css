@@ -467,11 +467,11 @@ body {
 }
 
 .site-header {
-    background: rgba(15, 41, 74, 0.92);
+    background: rgba(230, 242, 255, 0.72);
     backdrop-filter: blur(18px) saturate(160%);
     -webkit-backdrop-filter: blur(18px) saturate(160%);
-    border-bottom: 1px solid rgba(125, 211, 252, 0.25);
-    box-shadow: 0 4px 24px rgba(15, 23, 42, 0.14);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow: 0 4px 20px rgba(37, 99, 235, 0.06);
 }
 
 .site-header .brand {
@@ -608,9 +608,11 @@ body {
 }
 
 .site-footer {
-    border-top: 1px solid rgba(125, 211, 252, 0.2);
-    color: #cbd5e1;
-    background: #0c223d;
+    border-top: 1px solid rgba(255, 255, 255, 0.7);
+    color: var(--muted);
+    background: rgba(226, 240, 255, 0.65);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
 }
 
 .site-footer a {
