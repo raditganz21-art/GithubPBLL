@@ -6,10 +6,13 @@ use App\Core\ValidationException;
 use App\Core\Validator;
 
 test('validator accepts valid cross-field data', function (): void {
+    $start = (new DateTimeImmutable('+1 day'))->format('Y-m-d H:i');
+    $end = (new DateTimeImmutable('+1 day +6 hours'))->format('Y-m-d H:i');
+
     $validator = new Validator([
         'email' => 'baru@example.test',
-        'start_date' => '2026-11-01 09:00',
-        'end_date' => '2026-11-01 15:00',
+        'start_date' => $start,
+        'end_date' => $end,
         'mode' => 'offline',
         'location' => 'Aula Kampus',
         'password' => 'rahasia123',

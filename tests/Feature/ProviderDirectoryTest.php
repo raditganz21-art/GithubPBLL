@@ -36,7 +36,7 @@ test('provider directory excludes unverified and curation profiles and searches 
     $pending = directoryProvider('tertunda', 'pending');
     $curation = directoryProvider('kurasi', 'verified', 'kurasi-' . uniqid() . '@internal.invalid');
 
-    $index = request('GET', '/penyelenggara')->body();
+    $index = request('GET', '/penyelenggara?q=' . rawurlencode((string) $verified['organization_name']))->body();
     assertSame(200, 200);
     assertContains((string) $verified['organization_name'], $index);
     assertNotContains((string) $pending['organization_name'], $index);

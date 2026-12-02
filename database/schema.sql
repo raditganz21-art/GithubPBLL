@@ -20,7 +20,8 @@ CREATE INDEX IF NOT EXISTS users_role_status_index ON users (role, account_statu
 CREATE TABLE IF NOT EXISTS password_reset_tokens (
     email VARCHAR(255) PRIMARY KEY,
     token VARCHAR(255) NOT NULL,
-    created_at TIMESTAMPTZ NULL
+    created_at TIMESTAMPTZ NULL,
+    attempts INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS sessions (
     id VARCHAR(255) PRIMARY KEY,
@@ -191,6 +192,8 @@ ALTER TABLE events ADD COLUMN IF NOT EXISTS revision_token_hash CHAR(64) NULL;
 ALTER TABLE events ADD COLUMN IF NOT EXISTS revision_token_expires_at TIMESTAMPTZ NULL;
 ALTER TABLE events ADD COLUMN IF NOT EXISTS revision_token_revoked_at TIMESTAMPTZ NULL;
 ALTER TABLE events ADD COLUMN IF NOT EXISTS revision_token_last_used_at TIMESTAMPTZ NULL;
+ALTER TABLE password_reset_tokens
+ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0;
 
 CREATE INDEX IF NOT EXISTS events_event_type_start_index ON events (event_type, event_start_at);
 CREATE INDEX IF NOT EXISTS events_registration_start_index ON events (registration_start_at, registration_deadline);

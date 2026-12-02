@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Core\Config;
 use App\Core\Session;
 use App\Core\ValidationException;
 use App\Repositories\Contracts\PasswordResetRepository;
 use App\Repositories\Contracts\UserRepository;
 use App\Support\Mailer;
+use RuntimeException;
+use Throwable;
 
 final class PasswordResetService
 {
+    private const OTP_TTL = 300; // 5 menit
+    private const RESEND_COOLDOWN = 60; // 60 detik
+    private const MAX_ATTEMPTS = 5;
+
     public function __construct(
         private readonly UserRepository $users,
         private readonly PasswordResetRepository $tokens,
@@ -30,33 +35,92 @@ final class PasswordResetService
             return;
         }
 
-        $token = bin2hex(random_bytes(32));
-        $this->tokens->put($email, hash('sha256', $token));
+        // Cegah pengiriman OTP berulang dalam 60 detik.
+        $existing = $this->tokens->find($email);
 
-        $link = url('/atur-sandi/' . $token . '?email=' . rawurlencode($email));
-        $this->mailer->send(
-            $email,
-            'Atur ulang kata sandi CompHub',
-            "Halo {$user['name']},\n\nBuka tautan berikut untuk mengatur ulang kata sandi Anda:\n{$link}\n\n"
-            . "Tautan berlaku 60 menit. Abaikan email ini jika Anda tidak meminta pengaturan ulang.\n",
+        if ($existing !== null) {
+            $created = strtotime((string) ($existing['created_at'] ?? ''));
+
+            if ($created !== false && $created + self::RESEND_COOLDOWN > time()) {
+                return;
+            }
+        }
+
+        // Buat OTP enam digit, termasuk kemungkinan angka nol di depan.
+        $otp = str_pad(
+            (string) random_int(0, 999999),
+            6,
+            '0',
+            STR_PAD_LEFT
         );
+
+        // Simpan hash OTP, bukan OTP asli.
+        $otpHash = password_hash($otp, PASSWORD_DEFAULT);
+
+        $this->tokens->put($email, $otpHash);
+
+        try {
+            $this->mailer->send(
+                $email,
+                'Kode OTP Reset Password CompHub',
+                "Halo {$user['name']},\n\n"
+                . "Gunakan kode OTP berikut untuk mengatur ulang kata sandi:\n\n"
+                . "{$otp}\n\n"
+                . "Kode berlaku selama 5 menit.\n"
+                . "Jangan berikan kode ini kepada siapa pun.\n"
+            );
+        } catch (Throwable $e) {
+            $this->tokens->delete($email);
+
+            error_log('Gagal mengirim OTP: ' . $e->getMessage());
+
+            throw new RuntimeException('Email OTP gagal dikirim.');
+        }
     }
 
-    public function reset(string $email, string $token, string $password): void
+    public function reset(string $email, string $otp, string $password): void
     {
         $email = mb_strtolower(trim($email));
+        $otp = trim($otp);
+
         $row = $this->tokens->find($email);
 
-        if ($row === null || $token === '' || ! hash_equals((string) $row['token'], hash('sha256', $token))) {
-            throw new ValidationException(['token' => ['Tautan atur ulang tidak valid.']]);
+        if ($row === null) {
+            throw new ValidationException([
+                'otp' => ['Kode OTP tidak valid atau sudah kedaluwarsa.']
+            ]);
         }
 
         $created = strtotime((string) ($row['created_at'] ?? ''));
 
-        if ($created === false || $created + ((int) Config::get('security.password_reset_ttl_minutes', 60) * 60) < time()) {
+        if (
+            $created === false ||
+            $created + self::OTP_TTL < time()
+        ) {
             $this->tokens->delete($email);
 
-            throw new ValidationException(['token' => ['Tautan atur ulang sudah kedaluwarsa.']]);
+            throw new ValidationException([
+                'otp' => ['Kode OTP sudah kedaluwarsa.']
+            ]);
+        }
+
+        if ((int) ($row['attempts'] ?? 0) >= self::MAX_ATTEMPTS) {
+            $this->tokens->delete($email);
+
+            throw new ValidationException([
+                'otp' => ['Batas percobaan OTP telah tercapai. Minta kode baru.']
+            ]);
+        }
+
+        if (
+            !preg_match('/^\d{6}$/', $otp) ||
+            !password_verify($otp, (string) $row['token'])
+        ) {
+            $this->tokens->incrementAttempts($email);
+
+            throw new ValidationException([
+                'otp' => ['Kode OTP yang kamu masukkan salah.']
+            ]);
         }
 
         $user = $this->users->findByEmail($email);
@@ -64,15 +128,25 @@ final class PasswordResetService
         if ($user === null) {
             $this->tokens->delete($email);
 
-            throw new ValidationException(['token' => ['Tautan atur ulang tidak valid.']]);
+            throw new ValidationException([
+                'email' => ['Akun tidak ditemukan.']
+            ]);
         }
 
-        $this->users->updatePassword((int) $user['id'], password_hash($password, PASSWORD_DEFAULT));
+        $this->users->updatePassword(
+            (int) $user['id'],
+            password_hash($password, PASSWORD_DEFAULT)
+        );
+
         $this->users->setRememberToken((int) $user['id'], null);
+
         $this->tokens->delete($email);
 
         if ($this->session->get('auth_user_id') !== null) {
-            $this->session->invalidateOthersForUser((int) $user['id'], $this->session->id());
+            $this->session->invalidateOthersForUser(
+                (int) $user['id'],
+                $this->session->id()
+            );
         }
     }
 }

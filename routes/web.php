@@ -73,7 +73,7 @@ $router->post('/notifikasi/tandai-dibaca', [NotificationController::class, 'mark
 
 $router->get('/lupa-sandi', [PasswordResetController::class, 'showRequest'])->name('auth.password.request');
 $router->post('/lupa-sandi', [PasswordResetController::class, 'send'])->name('auth.password.email');
-$router->get('/atur-sandi/{token}', [PasswordResetController::class, 'showReset'])->name('auth.password.reset');
+$router->get('/atur-sandi', [PasswordResetController::class, 'showReset'])->name('auth.password.reset');
 $router->post('/atur-sandi', [PasswordResetController::class, 'update'])->name('auth.password.update');
 
 $router->get('/admin', [AdminDashboardController::class, 'index'])->name('admin.index')->middleware('role:admin');

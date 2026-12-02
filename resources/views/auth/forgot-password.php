@@ -5,7 +5,7 @@
         <?= csrf_field() ?>
         <label for="email">Email</label>
         <input id="email" name="email" type="email" autocomplete="email" required value="<?= e(old('email')) ?>">
-        <button type="submit" class="button">Kirim tautan</button>
+        <button type="submit" class="button">Kirim kode OTP</button>
     </form>
     <p class="auth-links"><a href="<?= e(url('/masuk')) ?>">Kembali ke masuk</a></p>
 </section>
