@@ -443,7 +443,14 @@ textarea { min-height: 7rem; }
 }
 
 body {
-    background: #ffffff;
+    min-height: 100vh;
+    background-color: #eef4ff;
+    background-image:
+        radial-gradient(at 10% 10%, rgba(147, 197, 253, 0.55) 0px, transparent 50%),
+        radial-gradient(at 88% 15%, rgba(196, 181, 253, 0.45) 0px, transparent 48%),
+        radial-gradient(at 50% 85%, rgba(153, 246, 228, 0.38) 0px, transparent 55%),
+        linear-gradient(135deg, #f0f6ff 0%, #e8effc 50%, #f3f7ff 100%);
+    background-attachment: fixed;
     color: var(--ink);
 }
 
@@ -460,10 +467,11 @@ body {
 }
 
 .site-header {
-    background: #ffffff;
-    backdrop-filter: none;
-    border-bottom: 1px solid var(--line);
-    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.02);
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04);
 }
 
 .site-nav {
@@ -549,8 +557,10 @@ body {
     display: grid;
     gap: 0.15rem;
     padding: 0.45rem;
-    background: #ffffff;
-    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
     border-radius: 12px;
     box-shadow: var(--shadow-soft);
 }
@@ -638,10 +648,13 @@ body {
 .filter-sidebar {
     position: sticky;
     top: 84px;
-    background: var(--accent-soft);
-    border: 1px solid #d7efff;
+    background: rgba(234, 246, 255, 0.62);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.8);
     border-radius: 18px;
     padding: 1.05rem;
+    box-shadow: 0 8px 32px rgba(15, 23, 42, 0.06);
 }
 
 .filter-heading {
@@ -708,10 +721,12 @@ body {
     gap: 0;
     padding: 0;
     overflow: hidden;
-    background: #ffffff;
-    backdrop-filter: none;
-    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.58);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.78);
     border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(15, 23, 42, 0.07);
     height: 100%;
 }
 .event-card:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(15, 23, 42, 0.1); }
@@ -801,8 +816,11 @@ body {
 .auth-card,
 .glass,
 .hero-panel {
-    background: #ffffff;
-    backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow: 0 8px 32px rgba(15, 23, 42, 0.07);
 }
 
 .alert { border-radius: 12px; }
