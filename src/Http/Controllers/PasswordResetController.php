@@ -10,6 +10,7 @@ use App\Core\View;
 use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Services\PasswordResetService;
+use RuntimeException;
 
 final class PasswordResetController extends Controller
 {
@@ -28,21 +29,33 @@ final class PasswordResetController extends Controller
     public function send(Request $request): Response
     {
         $data = (new ForgotPasswordRequest($request))->validate();
-        $this->resetService->request((string) $data['email']);
+        $email = (string) $data['email'];
 
-        app()->session()->flash('status', 'Jika email terdaftar, tautan atur ulang telah dikirim.');
+        try {
+            $this->resetService->request($email);
+        } catch (RuntimeException $exception) {
+            app()->session()->flash('_errors', ['email' => [$exception->getMessage()]]);
+            app()->session()->flash('_old', ['email' => $email]);
 
-        return $this->redirect(url('/lupa-sandi'));
+            return $this->redirect(url('/lupa-sandi'));
+        }
+
+        app()->session()->flash('status', 'Kode OTP telah dikirim. Periksa email Anda.');
+
+        return $this->redirect(url('/atur-sandi?email=' . rawurlencode($email)));
     }
 
     public function showReset(Request $request): Response
     {
-        $route = (array) $request->attribute('route', []);
+        $email = (string) $request->input('email', '');
+
+        if ($email === '') {
+            return $this->redirect(url('/lupa-sandi'));
+        }
 
         return $this->renderPage('auth/reset-password', [
             'title' => 'Atur Ulang Kata Sandi',
-            'token' => (string) ($route['token'] ?? ''),
-            'email' => (string) $request->input('email', ''),
+            'email' => $email,
         ]);
     }
 
@@ -51,7 +64,7 @@ final class PasswordResetController extends Controller
         $data = (new ResetPasswordRequest($request))->validate();
         $this->resetService->reset(
             (string) $data['email'],
-            (string) $data['token'],
+            (string) $data['otp'],
             (string) $data['password'],
         );
 

@@ -229,7 +229,7 @@ test('auth middleware keeps the full requested path in next', function (): void 
     assertContains('/masuk?next=%2Fadmin%3Ftab%3Dqueue', (string) $admin->header('Location'));
 });
 
-test('auth password reset issues a one-hour token and replaces the password', function (): void {
+test('auth password reset verifies an OTP and replaces the password', function (): void {
     authReset();
     $user = authUser('reset-' . uniqid() . '@example.test');
 
@@ -237,14 +237,25 @@ test('auth password reset issues a one-hour token and replaces the password', fu
     assertSame(302, $response->status());
 
     $mail = (string) file_get_contents((string) App\Core\Config::get('app.mail.log_path'));
-    assertSame(1, preg_match('#/atur-sandi/([a-f0-9]{64})\?email=#', $mail, $matches));
+    assertSame(1, preg_match('/\n(\d{6})\n/', $mail, $matches));
+    $otp = $matches[1];
 
-    $page = request('GET', '/atur-sandi/' . $matches[1] . '?email=' . rawurlencode((string) $user['email']));
+    $page = request('GET', '/atur-sandi?email=' . rawurlencode((string) $user['email']));
     assertSame(200, $page->status());
 
-    $reset = request('POST', '/atur-sandi', [
-        'token' => $matches[1],
+    $wrongOtp = $otp === '000000' ? '111111' : '000000';
+    $failure = assertThrows(ValidationException::class, fn () => request('POST', '/atur-sandi', [
         'email' => $user['email'],
+        'otp' => $wrongOtp,
+        'password' => 'baru-sekali',
+        'password_confirmation' => 'baru-sekali',
+        'website' => '',
+    ]));
+    assertSame(['Kode OTP yang kamu masukkan salah.'], $failure->errors()['otp'] ?? []);
+
+    $reset = request('POST', '/atur-sandi', [
+        'email' => $user['email'],
+        'otp' => $otp,
         'password' => 'baru-sekali',
         'password_confirmation' => 'baru-sekali',
         'website' => '',

@@ -11,14 +11,17 @@ final class ResetPasswordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'token' => 'required|string|max:255',
             'email' => 'required|email|max:190',
+            'otp' => 'required|string|max:6',
             'password' => 'required|string|min:8|max:255|confirmed',
         ];
     }
 
     public function attributes(): array
     {
-        return ['password' => 'kata sandi'];
+        return [
+            'otp' => 'kode OTP',
+            'password' => 'kata sandi',
+        ];
     }
 }

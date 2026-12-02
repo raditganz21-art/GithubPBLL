@@ -38,12 +38,19 @@ use App\Services\ModerationService;
 use App\Services\RevisionTokenService;
 use App\Services\UploadService;
 use App\Support\FileCache;
+use App\Support\GmailMailer;
 use App\Support\LogMailer;
 use App\Support\Mailer;
 use App\Support\RateLimiter;
 
 $root = dirname(__DIR__);
 $testing = getenv('APP_ENV') === 'testing';
+
+$composerAutoload = $root . '/vendor/autoload.php';
+
+if (is_file($composerAutoload)) {
+    require $composerAutoload;
+}
 
 require $root . '/src/Core/Autoloader.php';
 Autoloader::register($root . '/src');
@@ -73,7 +80,13 @@ $container->singleton(Auth::class, static fn (Container $c): Auth => new Auth($c
 $container->singleton(Csrf::class, static fn (Container $c): Csrf => new Csrf($c->make(Session::class)));
 $container->singleton(RateLimiter::class, static fn (): RateLimiter => new RateLimiter($root . '/storage/cache/rate-limits'));
 $container->singleton(FileCache::class, static fn (): FileCache => new FileCache($root . '/storage/cache/data'));
-$container->singleton(Mailer::class, static fn (): Mailer => new LogMailer((string) Config::get('app.mail.log_path')));
+$container->singleton(Mailer::class, static function (): Mailer {
+    $driver = strtolower((string) Config::get('app.mail.driver', 'log'));
+
+    return $driver === 'log'
+        ? new LogMailer((string) Config::get('app.mail.log_path'))
+        : new GmailMailer();
+});
 $container->singleton(View::class, static fn (): View => new View($root . '/resources/views'));
 $container->singleton(Router::class, static fn (Container $c): Router => new Router($c));
 $container->singleton(MiddlewareRegistry::class, static fn (Container $c): MiddlewareRegistry => new MiddlewareRegistry($c));

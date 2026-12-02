@@ -11,10 +11,17 @@ final class PdoPasswordResetRepository extends PdoRepository implements Password
     public function put(string $email, string $tokenHash): void
     {
         $this->database->execute(
-            'INSERT INTO password_reset_tokens (email, token, created_at)
-             VALUES (:email, :token, now())
-             ON CONFLICT (email) DO UPDATE SET token = EXCLUDED.token, created_at = now()',
-            ['email' => mb_strtolower(trim($email)), 'token' => $tokenHash],
+            'INSERT INTO password_reset_tokens
+                (email, token, created_at, attempts)
+             VALUES (:email, :token, now(), 0)
+             ON CONFLICT (email) DO UPDATE SET
+                token = EXCLUDED.token,
+                created_at = now(),
+                attempts = 0',
+            [
+                'email' => mb_strtolower(trim($email)),
+                'token' => $tokenHash,
+            ],
         );
     }
 
@@ -22,6 +29,16 @@ final class PdoPasswordResetRepository extends PdoRepository implements Password
     {
         return $this->database->selectOne(
             'SELECT * FROM password_reset_tokens WHERE email = :email',
+            ['email' => mb_strtolower(trim($email))],
+        );
+    }
+
+    public function incrementAttempts(string $email): void
+    {
+        $this->database->execute(
+            'UPDATE password_reset_tokens
+             SET attempts = attempts + 1
+             WHERE email = :email',
             ['email' => mb_strtolower(trim($email))],
         );
     }

@@ -12,4 +12,6 @@ interface PasswordResetRepository
     public function find(string $email): ?array;
 
     public function delete(string $email): void;
+
+    public function incrementAttempts(string $email): void;
 }

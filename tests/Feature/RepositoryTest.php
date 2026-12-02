@@ -84,7 +84,7 @@ test('repository user, provider, event, bookmark, report, and access invariants'
             'status' => 'draft',
         ]);
 
-        $catalog = $events->paginatePublicCatalog(new CatalogFilter(q: 'Lomba Uji'));
+        $catalog = $events->paginatePublicCatalog(new CatalogFilter(q: (string) $approved['title']));
         assertSame(1, count($catalog->items));
         assertSame($approved['id'], $catalog->items[0]['id']);
         assertTrue($events->findApprovedBySlug((string) $approved['slug']) !== null);
