@@ -18,8 +18,26 @@ return [
     ],
     'mail' => [
         'driver' => Env::get('MAIL_MAILER', 'log') ?? 'log',
-        'from' => Env::get('MAIL_FROM', 'no-reply@localhost') ?? 'no-reply@localhost',
-        'log_path' => Env::get('MAIL_LOG_PATH', dirname(__DIR__) . '/storage/logs/mail.log') ?? dirname(__DIR__) . '/storage/logs/mail.log',
+
+        'from_address' => Env::get(
+            'MAIL_FROM_ADDRESS',
+            'onboarding@resend.dev'
+        ) ?? 'onboarding@resend.dev',
+
+        'from_name' => Env::get(
+            'MAIL_FROM_NAME',
+            'CompHub'
+        ) ?? 'CompHub',
+
+        'resend_api_key' => Env::get(
+            'RESEND_API_KEY',
+            ''
+        ) ?? '',
+
+        'log_path' => Env::get(
+            'MAIL_LOG_PATH',
+            dirname(__DIR__) . '/storage/logs/mail.log'
+        ) ?? dirname(__DIR__) . '/storage/logs/mail.log',
     ],
     'database' => [
         'host' => Env::get('DB_HOST', '127.0.0.1') ?? '127.0.0.1',
