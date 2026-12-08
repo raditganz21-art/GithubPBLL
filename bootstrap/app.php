@@ -37,6 +37,7 @@ use App\Services\EventSubmissionService;
 use App\Services\ModerationService;
 use App\Services\RevisionTokenService;
 use App\Services\UploadService;
+use App\Support\BrevoMailer;
 use App\Support\FileCache;
 use App\Support\LogMailer;
 use App\Support\Mailer;
@@ -91,6 +92,8 @@ $container->singleton(Mailer::class, static function (): Mailer {
         ),
 
         'resend' => new ResendMailer(),
+
+        'brevo' => new BrevoMailer(),
 
         default => throw new \RuntimeException(
             'Mail driver tidak didukung: ' . $driver

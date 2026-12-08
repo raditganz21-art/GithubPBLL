@@ -34,6 +34,11 @@ return [
             ''
         ) ?? '',
 
+        'brevo_api_key' => Env::get(
+            'BREVO_API_KEY',
+            ''
+        ) ?? '',
+
         'log_path' => Env::get(
             'MAIL_LOG_PATH',
             dirname(__DIR__) . '/storage/logs/mail.log'
