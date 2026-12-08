@@ -38,10 +38,10 @@ use App\Services\ModerationService;
 use App\Services\RevisionTokenService;
 use App\Services\UploadService;
 use App\Support\FileCache;
-use App\Support\GmailMailer;
 use App\Support\LogMailer;
 use App\Support\Mailer;
 use App\Support\RateLimiter;
+use App\Support\ResendMailer;
 
 $root = dirname(__DIR__);
 $testing = getenv('APP_ENV') === 'testing';
@@ -81,11 +81,21 @@ $container->singleton(Csrf::class, static fn (Container $c): Csrf => new Csrf($c
 $container->singleton(RateLimiter::class, static fn (): RateLimiter => new RateLimiter($root . '/storage/cache/rate-limits'));
 $container->singleton(FileCache::class, static fn (): FileCache => new FileCache($root . '/storage/cache/data'));
 $container->singleton(Mailer::class, static function (): Mailer {
-    $driver = strtolower((string) Config::get('app.mail.driver', 'log'));
+    $driver = strtolower(
+        (string) Config::get('app.mail.driver', 'log')
+    );
 
-    return $driver === 'log'
-        ? new LogMailer((string) Config::get('app.mail.log_path'))
-        : new GmailMailer();
+    return match ($driver) {
+        'log' => new LogMailer(
+            (string) Config::get('app.mail.log_path')
+        ),
+
+        'resend' => new ResendMailer(),
+
+        default => throw new \RuntimeException(
+            'Mail driver tidak didukung: ' . $driver
+        ),
+    };
 });
 $container->singleton(View::class, static fn (): View => new View($root . '/resources/views'));
 $container->singleton(Router::class, static fn (Container $c): Router => new Router($c));
