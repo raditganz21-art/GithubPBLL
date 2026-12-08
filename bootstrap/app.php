@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 use App\Core\App;
 use App\Core\Auth;
-use App\Core\Csrf;
 use App\Core\Autoloader;
 use App\Core\Config;
 use App\Core\Container;
+use App\Core\Csrf;
 use App\Core\Database;
 use App\Core\Env;
 use App\Core\Router;
 use App\Core\Session;
 use App\Core\View;
+use App\Http\Controllers\Organizer\OrganizerAuthController;
+use App\Http\Controllers\Organizer\OrganizerDashboardController;
+use App\Http\Controllers\Organizer\OrganizerEventController;
 use App\Http\Middleware\MiddlewareRegistry;
 use App\Repositories\Contracts\AuditLogRepository;
 use App\Repositories\Contracts\BookmarkRepository;
@@ -33,6 +36,7 @@ use App\Repositories\Pdo\PdoProviderProfileRepository;
 use App\Repositories\Pdo\PdoReportRepository;
 use App\Repositories\Pdo\PdoUserRepository;
 use App\Services\CurationProfileService;
+use App\Services\EventAnalyticsService;
 use App\Services\EventSubmissionService;
 use App\Services\ModerationService;
 use App\Services\RevisionTokenService;
@@ -47,6 +51,16 @@ $testing = getenv('APP_ENV') === 'testing';
 
 require $root . '/src/Core/Autoloader.php';
 Autoloader::register($root . '/src');
+
+foreach ([
+    $root . '/src/Http/Controllers/Organizer/OrganizerAuthController.php',
+    $root . '/src/Http/Controllers/Organizer/OrganizerDashboardController.php',
+    $root . '/src/Http/Controllers/Organizer/OrganizerEventController.php',
+] as $organizerControllerPath) {
+    if (is_file($organizerControllerPath)) {
+        require_once $organizerControllerPath;
+    }
+}
 
 $envFile = $testing ? $root . '/.env.testing' : $root . '/.env';
 
@@ -73,7 +87,20 @@ $container->singleton(Auth::class, static fn (Container $c): Auth => new Auth($c
 $container->singleton(Csrf::class, static fn (Container $c): Csrf => new Csrf($c->make(Session::class)));
 $container->singleton(RateLimiter::class, static fn (): RateLimiter => new RateLimiter($root . '/storage/cache/rate-limits'));
 $container->singleton(FileCache::class, static fn (): FileCache => new FileCache($root . '/storage/cache/data'));
-$container->singleton(Mailer::class, static fn (): Mailer => new LogMailer((string) Config::get('app.mail.log_path')));
+$container->singleton(Mailer::class, static function (): Mailer {
+    $brevoClass = '\\App\\Support\\BrevoMailer';
+    if (
+        Env::get('APP_ENV', 'local') !== 'testing'
+        && Env::get('BREVO_API_KEY', '') !== ''
+        && class_exists($brevoClass)
+    ) {
+        /** @var Mailer $brevo */
+        $brevo = new $brevoClass();
+        return $brevo;
+    }
+
+    return new LogMailer((string) Config::get('app.mail.log_path'));
+});
 $container->singleton(View::class, static fn (): View => new View($root . '/resources/views'));
 $container->singleton(Router::class, static fn (Container $c): Router => new Router($c));
 $container->singleton(MiddlewareRegistry::class, static fn (Container $c): MiddlewareRegistry => new MiddlewareRegistry($c));
@@ -87,8 +114,9 @@ $container->singleton(ReportRepository::class, static fn (Container $c): ReportR
 $container->singleton(ModerationLogRepository::class, static fn (Container $c): ModerationLogRepository => new PdoModerationLogRepository($c->make(Database::class)));
 $container->singleton(AuditLogRepository::class, static fn (Container $c): AuditLogRepository => new PdoAuditLogRepository($c->make(Database::class)));
 $container->singleton(PasswordResetRepository::class, static fn (Container $c): PasswordResetRepository => new PdoPasswordResetRepository($c->make(Database::class)));
+
 $container->singleton(CurationProfileService::class, static fn (Container $c): CurationProfileService => new CurationProfileService($c->make(Database::class)));
-$container->singleton(UploadService::class, static fn (): UploadService => new UploadService($root . '/storage/uploads'));
+$container->singleton(UploadService::class, static fn (): UploadService => new UploadService($root . '/storage'));
 $container->singleton(RevisionTokenService::class, static fn (Container $c): RevisionTokenService => new RevisionTokenService($c->make(EventRepository::class)));
 $container->singleton(EventSubmissionService::class, static fn (Container $c): EventSubmissionService => new EventSubmissionService(
     $c->make(EventRepository::class),
@@ -102,6 +130,48 @@ $container->singleton(ModerationService::class, static fn (Container $c): Modera
     $c->make(ModerationLogRepository::class),
     $c->make(AuditLogRepository::class),
     $c->make(RevisionTokenService::class),
+));
+
+if (class_exists(EventAnalyticsService::class)) {
+    $container->singleton(EventAnalyticsService::class, static fn (Container $c): EventAnalyticsService => new EventAnalyticsService(
+        $c->make(Database::class),
+    ));
+}
+
+$reminderRepoClass = '\\App\\Repositories\\Pdo\\PdoReminderRepository';
+$reminderServiceClass = '\\App\\Services\\ReminderService';
+if (class_exists($reminderRepoClass) && class_exists($reminderServiceClass)) {
+    $container->singleton($reminderRepoClass, static fn (Container $c): object => new $reminderRepoClass(
+        $c->make(Database::class),
+    ));
+    $container->singleton($reminderServiceClass, static fn (Container $c): object => new $reminderServiceClass(
+        $c->make($reminderRepoClass),
+        $c->make(Mailer::class),
+    ));
+}
+
+$container->singleton(OrganizerAuthController::class, static fn (Container $c): OrganizerAuthController => new OrganizerAuthController(
+    $c->make(View::class),
+    $c->make(Database::class),
+    $c->make(UploadService::class),
+    $c->make(Auth::class),
+));
+$container->singleton(OrganizerDashboardController::class, static fn (Container $c): OrganizerDashboardController => new OrganizerDashboardController(
+    $c->make(View::class),
+    $c->make(Database::class),
+    $c->make(Auth::class),
+));
+$container->singleton(OrganizerEventController::class, static fn (Container $c): OrganizerEventController => new OrganizerEventController(
+    $c->make(View::class),
+    $c->make(Database::class),
+    $c->make(UploadService::class),
+    $c->make(Auth::class),
+));
+
+$container->singleton(\App\Http\Controllers\Admin\AdminNotificationController::class, static fn (Container $c): \App\Http\Controllers\Admin\AdminNotificationController => new \App\Http\Controllers\Admin\AdminNotificationController(
+    $c->make(View::class),
+    $c->make(Database::class),
+    $c->make(Auth::class),
 ));
 
 $app = new App($container);

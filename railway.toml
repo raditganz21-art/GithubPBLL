@@ -1,0 +1,12 @@
+[build]
+builder = "NIXPACKS"
+
+[deploy]
+startCommand = "php -S 0.0.0.0:$PORT -t public"
+healthcheckPath = "/"
+restartPolicyType = "ON_FAILURE"
+
+[[crons]]
+name = "comphub-deadline-reminders"
+schedule = "0 1 * * *"
+command = "php bin/console reminders:send"

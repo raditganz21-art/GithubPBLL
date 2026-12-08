@@ -265,6 +265,25 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS bookmark_reminder_logs (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    event_id BIGINT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+    reminder_type VARCHAR(10) NOT NULL CHECK (reminder_type IN ('H-7', 'H-5', 'H-3', 'H-1')),
+    target_deadline_date DATE NOT NULL,
+    recipient_email VARCHAR(190) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'sent' CHECK (status IN ('sent', 'failed', 'skipped')),
+    brevo_message_id VARCHAR(190) NULL,
+    http_status_code SMALLINT NULL,
+    error_message TEXT NULL,
+    sent_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT uq_user_event_reminder_deadline UNIQUE (user_id, event_id, reminder_type, target_deadline_date)
+);
+
+CREATE INDEX IF NOT EXISTS idx_reminder_event_deadline
+ON bookmark_reminder_logs (event_id, target_deadline_date);
+
 CREATE INDEX IF NOT EXISTS audit_logs_actor_index ON audit_logs (actor_user_id);
 CREATE INDEX IF NOT EXISTS audit_logs_target_index ON audit_logs (target_type, target_id);
 CREATE INDEX IF NOT EXISTS audit_logs_action_index ON audit_logs (action);

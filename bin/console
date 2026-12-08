@@ -24,6 +24,7 @@ use App\Enums\UserRole;
 use App\Repositories\Contracts\AuditLogRepository;
 use App\Repositories\Contracts\UserRepository;
 use App\Services\EventImporter;
+use App\Services\ReminderService;
 
 function consoleLine(string $line = ''): void
 {
@@ -143,14 +144,39 @@ switch ($command) {
 
         exit($report['errors'] === [] ? 0 : 1);
 
+    case 'reminders:send':
+        date_default_timezone_set('Asia/Jakarta');
+        connectOrFail();
+
+        try {
+            /** @var ReminderService $reminderService */
+            $reminderService = $app->container()->make(ReminderService::class);
+            $result = $reminderService->processDueReminders();
+        } catch (Throwable $exception) {
+            consoleError('Pengiriman pengingat gagal: ' . $exception->getMessage());
+            exit(1);
+        }
+
+        consoleLine(sprintf(
+            '[%s] Reminders processed — checked: %d, sent: %d, skipped: %d, failed: %d',
+            date('Y-m-d H:i:s'),
+            $result['checked'],
+            $result['sent'],
+            $result['skipped'],
+            $result['failed'],
+        ));
+        exit($result['failed'] > 0 ? 1 : 0);
+
     case 'expire-events':
         consoleLine('Perintah expire-events belum tersedia pada tahap ini.');
         exit(1);
+
     default:
         consoleLine('CompHub console');
         consoleLine('  migrate           jalankan skema dan kategori');
         consoleLine('  create-admin      buat admin dari variabel lingkungan');
         consoleLine('  import-events     impor data kegiatan dari JSON');
+        consoleLine('  reminders:send    kirim pengingat email bookmark H-7, H-5, H-3, H-1');
         consoleLine('  expire-events     tandai kegiatan yang lewat tenggat');
         consoleLine('  test              jalankan seluruh tes');
         break;

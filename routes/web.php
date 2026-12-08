@@ -22,6 +22,9 @@ use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\ProviderDirectoryController;
 use App\Http\Controllers\Public\StaticPageController;
 use App\Http\Controllers\UserDashboardController;
+use App\Http\Controllers\Organizer\OrganizerAuthController;
+use App\Http\Controllers\Organizer\OrganizerDashboardController;
+use App\Http\Controllers\Organizer\OrganizerEventController;
 
 /** @var Router $router */
 $router = app()->router();
@@ -73,6 +76,7 @@ $router->post('/notifikasi/tandai-dibaca', [NotificationController::class, 'mark
 
 $router->get('/lupa-sandi', [PasswordResetController::class, 'showRequest'])->name('auth.password.request');
 $router->post('/lupa-sandi', [PasswordResetController::class, 'send'])->name('auth.password.email');
+$router->get('/atur-sandi', [PasswordResetController::class, 'showReset'])->name('auth.password.otp');
 $router->get('/atur-sandi/{token}', [PasswordResetController::class, 'showReset'])->name('auth.password.reset');
 $router->post('/atur-sandi', [PasswordResetController::class, 'update'])->name('auth.password.update');
 
@@ -99,10 +103,29 @@ $router->post('/admin/kegiatan/{event:id}', [AdminEventController::class, 'updat
 $router->post('/admin/kegiatan/{event:id}/hapus', [AdminEventController::class, 'destroy'])->name('admin.events.destroy')->middleware('role:admin');
 
 $router->get('/admin/penyedia', [AdminProviderController::class, 'index'])->name('admin.providers.index')->middleware('role:admin');
-$router->get('/admin/penyedia/{provider:id}', [AdminProviderController::class, 'edit'])->name('admin.providers.edit')->middleware('role:admin');
-$router->post('/admin/penyedia/{provider:id}', [AdminProviderController::class, 'update'])->name('admin.providers.update')->middleware('role:admin');
+$router->get('/admin/penyedia/{provider}', [AdminProviderController::class, 'edit'])->name('admin.providers.edit')->middleware('role:admin');
+$router->post('/admin/penyedia/{provider}', [AdminProviderController::class, 'update'])->name('admin.providers.update')->middleware('role:admin');
+$router->post('/admin/penyedia/{provider}/hapus', [AdminProviderController::class, 'destroy'])->name('admin.providers.destroy')->middleware('role:admin');
+$router->get('/admin/penyedia/{provider}/dokumen', [AdminProviderController::class, 'streamVerificationDocument'])->name('admin.providers.document')->middleware('role:admin');
+$router->get('/admin/providers/{provider}/document', [AdminProviderController::class, 'streamVerificationDocument'])->middleware('role:admin');
 
 $router->get('/admin/laporan', [AdminReportController::class, 'index'])->name('admin.reports.index')->middleware('role:admin');
 $router->post('/admin/laporan/{report:id}', [AdminReportController::class, 'update'])->name('admin.reports.update')->middleware('role:admin');
 
+$router->get('/admin/notifications', [\App\Http\Controllers\Admin\AdminNotificationController::class, 'index']);
+
 $router->get('/admin/audit', [AdminAuditController::class, 'index'])->name('admin.audit.index')->middleware('role:admin');
+
+// Autentikasi Penyelenggara (Terpisah dari User/Admin)
+$router->get('/organizer/login', [OrganizerAuthController::class, 'showLogin'], ['guest']);
+$router->post('/organizer/login', [OrganizerAuthController::class, 'login'], ['guest', 'csrf', 'throttle']);
+$router->get('/organizer/register', [OrganizerAuthController::class, 'showRegister'], ['guest']);
+$router->post('/organizer/register', [OrganizerAuthController::class, 'register'], ['guest', 'csrf', 'throttle']);
+
+// Dashboard & Pengajuan Kegiatan Penyelenggara Terverifikasi
+$router->get('/organizer/dashboard', [OrganizerDashboardController::class, 'index'], ['auth', 'active', 'role:provider']);
+$router->get('/organizer/events/create', [OrganizerEventController::class, 'create'], ['auth', 'active', 'role:provider']);
+$router->post('/organizer/events', [OrganizerEventController::class, 'store'], ['auth', 'active', 'role:provider', 'csrf']);
+
+// Akses Terotorisasi Dokumen Keabsahan Penyelenggara (Khusus Admin)
+$router->get('/admin/providers/{id}/document', [AdminProviderController::class, 'streamVerificationDocument'], ['auth', 'active', 'role:admin']);

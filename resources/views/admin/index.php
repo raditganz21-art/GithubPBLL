@@ -17,18 +17,17 @@ $eventLabels = [
     <div>
         <p class="eyebrow">Admin</p>
         <h1>Monitoring CompHub</h1>
-        <p class="muted-note">Ringkasan data, antrean, dan aktivitas administratif.</p>
+        <p class="muted-note">Ringkasan data, antrean moderasi, dan aktivitas pengawasan administratif.</p>
     </div>
-    <a class="button" href="<?= e(url('/admin/kegiatan/baru')) ?>">Tambah kegiatan</a>
 </div>
 
 <?php require __DIR__ . '/_nav.php'; ?>
 
 <div class="stat-grid">
     <a class="stat-card" href="<?= e(url('/admin/pengguna')) ?>">
-        <span class="stat-value"><?= (int) $userTotal ?></span>
+        <span class="stat-value"><?= (int) ($userCounts['user'] ?? 0) ?></span>
         <span class="stat-label">Total pengguna</span>
-        <span class="muted-note"><?= (int) ($userCounts['user'] ?? 0) ?> pengguna, <?= (int) ($userCounts['provider'] ?? 0) ?> penyelenggara, <?= (int) ($userCounts['admin'] ?? 0) ?> admin</span>
+        <span class="muted-note">Akun pengguna terdaftar</span>
     </a>
     <a class="stat-card" href="<?= e(url('/admin/kegiatan')) ?>">
         <span class="stat-value"><?= (int) $eventTotal ?></span>
@@ -38,7 +37,7 @@ $eventLabels = [
     <a class="stat-card" href="<?= e(url('/admin/penyedia')) ?>">
         <span class="stat-value"><?= (int) $providerTotal ?></span>
         <span class="stat-label">Penyelenggara</span>
-        <span class="muted-note"><?= (int) ($providerStatuses['verified'] ?? 0) ?> terverifikasi, <?= (int) ($providerStatuses['pending'] ?? 0) ?> menunggu</span>
+        <span class="muted-note"><?= (int) ($providerStatuses['verified'] ?? 0) ?> aktif, <?= (int) ($providerStatuses['pending'] ?? 0) ?> menunggu, <?= (int) ($providerStatuses['rejected'] ?? 0) ?> ditangguhkan</span>
     </a>
     <a class="stat-card" href="<?= e(url('/admin/laporan')) ?>">
         <span class="stat-value"><?= (int) $openReports ?></span>
@@ -55,7 +54,7 @@ $eventLabels = [
 <section class="section">
     <div class="section-head">
         <h2>Status kegiatan</h2>
-        <a href="<?= e(url('/admin/kegiatan')) ?>">Kelola kegiatan</a>
+        <a href="<?= e(url('/admin/kegiatan')) ?>">Pantau kegiatan</a>
     </div>
     <div class="admin-status-list">
         <?php foreach ($eventLabels as $key => $label): ?>

@@ -100,9 +100,11 @@ final class PdoEventRepository extends PdoRepository implements EventRepository
             $params['status'] = $filter->status;
         }
 
-        if ($filter->q !== '') {
+        $keyword = trim($filter->q);
+        if ($keyword !== '') {
+            $escapedKeyword = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $keyword);
             $where[] = 'e.title ILIKE :keyword';
-            $params['keyword'] = '%' . $filter->q . '%';
+            $params['keyword'] = '%' . $escapedKeyword . '%';
         }
 
         $clause = implode(' AND ', $where);
@@ -405,10 +407,12 @@ final class PdoEventRepository extends PdoRepository implements EventRepository
     /** @param list<string> $where @param array<string, mixed> $params */
     private function applyPublicFilters(array &$where, array &$params, CatalogFilter $filter): void
     {
-        if ($filter->q !== '') {
-            $where[] = '(e.title ILIKE :keyword OR e.description ILIKE :keyword
-                OR p.organization_name ILIKE :keyword OR p.campus_name ILIKE :keyword)';
-            $params['keyword'] = '%' . $filter->q . '%';
+        // Pencarian hanya memeriksa kolom judul kegiatan (e.title) secara case-insensitive
+        $keyword = trim($filter->q);
+        if ($keyword !== '') {
+            $escapedKeyword = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $keyword);
+            $where[] = 'e.title ILIKE :keyword';
+            $params['keyword'] = '%' . $escapedKeyword . '%';
         }
 
         if ($filter->category !== '') {
@@ -426,11 +430,27 @@ final class PdoEventRepository extends PdoRepository implements EventRepository
             $params['event_type'] = $filter->type;
         }
 
-        if ($filter->month !== '') {
-            $start = new \DateTimeImmutable($filter->month . '-01 00:00:00', new \DateTimeZone('Asia/Jakarta'));
-            $where[] = 'e.event_start_at >= :month_start AND e.event_start_at < :month_end';
-            $params['month_start'] = $start->format('Y-m-d H:i:sP');
-            $params['month_end'] = $start->modify('+1 month')->format('Y-m-d H:i:sP');
+        // Mendukung filter bulan baik format angka (1-12) maupun format lama (YYYY-MM)
+        $monthRaw = trim((string) $filter->month);
+        if ($monthRaw !== '') {
+            if (preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $monthRaw) === 1) {
+                $start = new \DateTimeImmutable($monthRaw . '-01 00:00:00', new \DateTimeZone('Asia/Jakarta'));
+                $where[] = 'e.event_start_at >= :month_start AND e.event_start_at < :month_end';
+                $params['month_start'] = $start->format('Y-m-d H:i:sP');
+                $params['month_end'] = $start->modify('+1 month')->format('Y-m-d H:i:sP');
+            } elseif (ctype_digit($monthRaw) && (int) $monthRaw >= 1 && (int) $monthRaw <= 12) {
+                $where[] = "EXTRACT(MONTH FROM e.event_start_at AT TIME ZONE 'Asia/Jakarta') = :event_month";
+                $params['event_month'] = (int) $monthRaw;
+            }
+        }
+
+        // Mendukung filter tahun kegiatan (YYYY)
+        $yearRaw = property_exists($filter, 'year')
+            ? trim((string) $filter->year)
+            : trim((string) ($_GET['year'] ?? ''));
+        if ($yearRaw !== '' && preg_match('/^\d{4}$/', $yearRaw) === 1) {
+            $where[] = "EXTRACT(YEAR FROM e.event_start_at AT TIME ZONE 'Asia/Jakarta') = :event_year";
+            $params['event_year'] = (int) $yearRaw;
         }
     }
 

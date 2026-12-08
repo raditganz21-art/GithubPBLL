@@ -6,102 +6,157 @@ namespace App\Services;
 
 final class UploadService
 {
-    private const LIMITS = [
-        'poster' => 2 * 1024 * 1024,
-        'guidebook' => 5 * 1024 * 1024,
-    ];
+    private string $baseStoragePath;
 
-    private const MIMES = [
-        'poster' => [
+    public function __construct(?string $baseStoragePath = null)
+    {
+        $this->baseStoragePath = $baseStoragePath ?? dirname(__DIR__, 2) . '/storage';
+    }
+
+    /**
+     * Menyimpan poster kegiatan (JPG, JPEG, PNG, WebP) maksimal 5 MB.
+     *
+     * @param array<string, mixed> $file
+     */
+    public function storePoster(array $file): string
+    {
+        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            throw new \RuntimeException('Poster kegiatan wajib diunggah.');
+        }
+
+        $maxBytes = 5 * 1024 * 1024;
+        if (($file['size'] ?? 0) <= 0 || ($file['size'] ?? 0) > $maxBytes) {
+            throw new \RuntimeException('Ukuran poster maksimal 5 MB.');
+        }
+
+        $tmpPath = (string) ($file['tmp_name'] ?? '');
+        if ($tmpPath === '' || !is_uploaded_file($tmpPath)) {
+            throw new \RuntimeException('Berkas poster tidak valid.');
+        }
+
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mime = (string) $finfo->file($tmpPath);
+        $allowedMimes = [
             'image/jpeg' => 'jpg',
             'image/png' => 'png',
             'image/webp' => 'webp',
-        ],
-        'guidebook' => [
-            'application/pdf' => 'pdf',
-        ],
-    ];
+        ];
 
-    public function __construct(private readonly string $root)
-    {
-        if (! is_dir($root)) {
-            mkdir($root, 0700, true);
+        if (!isset($allowedMimes[$mime])) {
+            throw new \RuntimeException('Format poster harus JPEG, JPG, PNG, atau WebP.');
         }
+
+        $dir = $this->baseStoragePath . '/uploads/posters';
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        $filename = bin2hex(random_bytes(16)) . '.' . $allowedMimes[$mime];
+        $destination = $dir . '/' . $filename;
+
+        if (!move_uploaded_file($tmpPath, $destination)) {
+            throw new \RuntimeException('Gagal menyimpan poster kegiatan.');
+        }
+
+        return 'posters/' . $filename;
     }
 
-    /** @param array<string, mixed> $file */
-    public function store(array $file, string $kind): string
+    /**
+     * Menyimpan panduan kegiatan opsional (PDF) maksimal 10 MB.
+     *
+     * @param array<string, mixed> $file
+     */
+    public function storeGuidebook(array $file): ?string
     {
-        if (! isset(self::MIMES[$kind])) {
-            throw new \InvalidArgumentException('Jenis unggahan tidak dikenal.');
-        }
-
-        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-            throw new \InvalidArgumentException('Berkas gagal diunggah.');
-        }
-
-        $tmp = (string) ($file['tmp_name'] ?? '');
-        $size = (int) ($file['size'] ?? 0);
-
-        if ($tmp === '' || ! is_file($tmp) || $size <= 0 || $size > self::LIMITS[$kind]) {
-            throw new \InvalidArgumentException('Ukuran berkas tidak valid.');
-        }
-
-        $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($tmp);
-        $extension = is_string($mime) ? (self::MIMES[$kind][$mime] ?? null) : null;
-
-        if ($extension === null) {
-            throw new \InvalidArgumentException('Tipe berkas tidak didukung.');
-        }
-
-        $directory = $kind === 'poster' ? 'posters' : 'guidebooks';
-        $targetDirectory = rtrim($this->root, '/') . '/' . $directory;
-
-        if (! is_dir($targetDirectory)) {
-            mkdir($targetDirectory, 0700, true);
-        }
-
-        $relative = $directory . '/' . bin2hex(random_bytes(16)) . '.' . $extension;
-        $target = rtrim($this->root, '/') . '/' . $relative;
-
-        $moved = is_uploaded_file($tmp) ? move_uploaded_file($tmp, $target) : rename($tmp, $target);
-
-        if (! $moved) {
-            throw new \RuntimeException('Berkas tidak dapat disimpan.');
-        }
-
-        chmod($target, 0600);
-
-        return $relative;
-    }
-
-    public function remove(?string $relative): void
-    {
-        if ($relative === null || $relative === '') {
-            return;
-        }
-
-        $path = $this->absolutePath($relative);
-
-        if ($path !== null && is_file($path)) {
-            unlink($path);
-        }
-    }
-
-    public function absolutePath(string $relative): ?string
-    {
-        $root = realpath($this->root);
-        $path = realpath(rtrim($this->root, '/') . '/' . ltrim($relative, '/'));
-
-        if ($root === false || $path === false || ! str_starts_with($path, $root . DIRECTORY_SEPARATOR)) {
+        $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+        if ($error === UPLOAD_ERR_NO_FILE) {
             return null;
         }
 
-        return $path;
+        if ($error !== UPLOAD_ERR_OK) {
+            throw new \RuntimeException('Gagal mengunggah berkas panduan kegiatan.');
+        }
+
+        $maxBytes = 10 * 1024 * 1024;
+        if (($file['size'] ?? 0) <= 0 || ($file['size'] ?? 0) > $maxBytes) {
+            throw new \RuntimeException('Ukuran panduan kegiatan maksimal 10 MB.');
+        }
+
+        $tmpPath = (string) ($file['tmp_name'] ?? '');
+        if ($tmpPath === '' || !is_uploaded_file($tmpPath)) {
+            throw new \RuntimeException('Berkas panduan tidak valid.');
+        }
+
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mime = (string) $finfo->file($tmpPath);
+        $header = file_get_contents($tmpPath, false, null, 0, 5);
+
+        if ($mime !== 'application/pdf' || $header !== '%PDF-') {
+            throw new \RuntimeException('Panduan kegiatan harus berupa dokumen PDF yang sah.');
+        }
+
+        $dir = $this->baseStoragePath . '/uploads/guidebooks';
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        $filename = bin2hex(random_bytes(16)) . '.pdf';
+        $destination = $dir . '/' . $filename;
+
+        if (!move_uploaded_file($tmpPath, $destination)) {
+            throw new \RuntimeException('Gagal menyimpan panduan kegiatan.');
+        }
+
+        return 'guidebooks/' . $filename;
     }
 
-    public function mime(string $path): string
+    /**
+     * Menyimpan surat keabsahan penyelenggara (PDF) ke direktori privat di luar public/.
+     *
+     * @param array<string, mixed> $file
+     * @return array{stored_filename: string, original_name: string}
+     */
+    public function storeVerificationDocument(array $file): array
     {
-        return (string) ((new \finfo(FILEINFO_MIME_TYPE))->file($path) ?: 'application/octet-stream');
+        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            throw new \RuntimeException('Surat keabsahan penyelenggara (PDF) wajib diunggah.');
+        }
+
+        $maxBytes = 5 * 1024 * 1024;
+        if (($file['size'] ?? 0) <= 0 || ($file['size'] ?? 0) > $maxBytes) {
+            throw new \RuntimeException('Ukuran surat keabsahan maksimal 5 MB.');
+        }
+
+        $tmpPath = (string) ($file['tmp_name'] ?? '');
+        if ($tmpPath === '' || !is_uploaded_file($tmpPath)) {
+            throw new \RuntimeException('Berkas unggahan tidak valid.');
+        }
+
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mime = (string) $finfo->file($tmpPath);
+        $header = file_get_contents($tmpPath, false, null, 0, 5);
+
+        if ($mime !== 'application/pdf' || $header !== '%PDF-') {
+            throw new \RuntimeException('Format surat keabsahan harus berupa file PDF yang sah.');
+        }
+
+        $privateDir = $this->baseStoragePath . '/private/verification_docs';
+        if (!is_dir($privateDir)) {
+            mkdir($privateDir, 0750, true);
+        }
+
+        $safeFilename = bin2hex(random_bytes(16)) . '.pdf';
+        $destination = $privateDir . '/' . $safeFilename;
+
+        if (!move_uploaded_file($tmpPath, $destination)) {
+            throw new \RuntimeException('Gagal menyimpan surat keabsahan penyelenggara.');
+        }
+
+        @chmod($destination, 0640);
+
+        return [
+            'stored_filename' => $safeFilename,
+            'original_name' => basename((string) ($file['name'] ?? 'surat-keabsahan.pdf')),
+        ];
     }
 }

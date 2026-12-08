@@ -22,41 +22,59 @@ final class PasswordResetController extends Controller
 
     public function showRequest(): Response
     {
-        return $this->renderPage('auth/forgot-password', ['title' => 'Lupa Kata Sandi']);
+        return $this->renderPage('auth/forgot-password', [
+            'title' => 'Lupa Kata Sandi (Kode OTP)',
+        ]);
     }
 
     public function send(Request $request): Response
     {
         $data = (new ForgotPasswordRequest($request))->validate();
-        $this->resetService->request((string) $data['email']);
+        $email = mb_strtolower(trim((string) $data['email']));
 
-        app()->session()->flash('status', 'Jika email terdaftar, tautan atur ulang telah dikirim.');
+        $this->resetService->request($email);
 
-        return $this->redirect(url('/lupa-sandi'));
+        if (session_status() === PHP_SESSION_NONE && PHP_SAPI !== 'cli') {
+            @session_start();
+        }
+        $_SESSION['password_reset_email'] = $email;
+
+        app()->session()->flash('status', 'Kode OTP 6-digit telah dikirim ke email Anda melalui Brevo. Periksa kotak masuk atau folder spam.');
+
+        return $this->redirect(url('/atur-sandi?email=' . rawurlencode($email)));
     }
 
     public function showReset(Request $request): Response
     {
+        if (session_status() === PHP_SESSION_NONE && PHP_SAPI !== 'cli') {
+            @session_start();
+        }
         $route = (array) $request->attribute('route', []);
+        $email = trim((string) $request->input('email', $_SESSION['password_reset_email'] ?? ''));
 
         return $this->renderPage('auth/reset-password', [
-            'title' => 'Atur Ulang Kata Sandi',
+            'title' => 'Verifikasi Kode OTP & Kata Sandi Baru',
             'token' => (string) ($route['token'] ?? ''),
-            'email' => (string) $request->input('email', ''),
+            'email' => $email,
         ]);
     }
 
     public function update(Request $request): Response
     {
         $data = (new ResetPasswordRequest($request))->validate();
-        $this->resetService->reset(
+        $role = $this->resetService->reset(
             (string) $data['email'],
-            (string) $data['token'],
+            (string) $data['otp'],
             (string) $data['password'],
         );
 
-        app()->session()->flash('status', 'Kata sandi berhasil diperbarui. Silakan masuk.');
+        if (session_status() === PHP_SESSION_NONE && PHP_SAPI !== 'cli') {
+            @session_start();
+        }
+        unset($_SESSION['password_reset_email']);
 
-        return $this->redirect(url('/masuk'));
+        app()->session()->flash('status', 'Kata sandi berhasil diperbarui menggunakan OTP. Silakan masuk.');
+
+        return $this->redirect(url($role === 'provider' ? '/organizer/login' : '/masuk'));
     }
 }

@@ -90,9 +90,15 @@ final class EventCatalogController extends Controller
             throw HttpException::notFound();
         }
 
-        $this->events->incrementViewCount((int) $event['id']);
-
         $userId = (int) $this->auth->id();
+
+        $analytics = new \App\Services\EventAnalyticsService(\App\Core\Database::connectFromConfig());
+        $analytics->recordEventDetailView(
+            (int) $event['id'],
+            $userId > 0 ? $userId : null,
+            (string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'),
+            (string) ($_SERVER['HTTP_USER_AGENT'] ?? 'unknown')
+        );
 
         return $this->renderPage('events/show', [
             'title' => (string) $event['title'],

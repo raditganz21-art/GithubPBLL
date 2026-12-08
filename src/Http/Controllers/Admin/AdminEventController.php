@@ -40,6 +40,8 @@ final class AdminEventController extends Controller
         $status = $request->string('status');
         $category = $request->string('category');
         $mode = $request->string('mode');
+        $phase = $request->string('phase');
+
         $filter = new CatalogFilter(
             q: mb_substr(trim($request->string('q')), 0, 100),
             category: preg_match('/^[a-z0-9-]{1,80}$/', $category) === 1 ? $category : '',
@@ -52,6 +54,7 @@ final class AdminEventController extends Controller
             'title' => 'Kegiatan',
             'events' => $this->events->paginateForAdmin($filter),
             'filter' => $filter,
+            'phase' => in_array($phase, ['ongoing', 'ended'], true) ? $phase : '',
             'categories' => $this->categories->allActive(),
             'statuses' => EventStatus::values(),
         ]);
@@ -59,28 +62,14 @@ final class AdminEventController extends Controller
 
     public function create(Request $request): Response
     {
-        return $this->renderPage('admin/events/form', [
-            'title' => 'Tambah kegiatan',
-            'event' => null,
-            'values' => [],
-            'categories' => $this->categories->allActive(),
-            'providers' => $this->providers->listForAdmin(),
-            'statuses' => EventStatus::values(),
-        ]);
+        app()->session()->flash('status', 'Admin hanya bertugas memantau kegiatan dan tidak menambahkan kegiatan baru.');
+        return $this->redirect(url('/admin/kegiatan'));
     }
 
     public function store(Request $request): Response
     {
-        $data = $this->validateEvent($request, null);
-        $event = $this->events->create($this->attributes($data, $request, null));
-
-        $this->audit($request, 'event.create', (int) $event['id'], [
-            'title' => $event['title'],
-            'status' => $event['status'],
-        ]);
-        app()->session()->flash('status', 'Kegiatan dibuat.');
-
-        return $this->redirect(url('/admin/kegiatan/' . $event['id']));
+        app()->session()->flash('status', 'Admin hanya bertugas memantau kegiatan dan tidak menambahkan kegiatan baru.');
+        return $this->redirect(url('/admin/kegiatan'));
     }
 
     public function edit(Request $request): Response
@@ -88,7 +77,7 @@ final class AdminEventController extends Controller
         $event = $this->findEvent($request);
 
         return $this->renderPage('admin/events/form', [
-            'title' => 'Ubah kegiatan',
+            'title' => 'Detail & Pengawasan Kegiatan',
             'event' => $event,
             'values' => $this->formValues($event),
             'categories' => $this->categories->allActive(),
@@ -107,7 +96,7 @@ final class AdminEventController extends Controller
             'title' => $updated['title'],
             'status' => $updated['status'],
         ]);
-        app()->session()->flash('status', 'Kegiatan diperbarui.');
+        app()->session()->flash('status', 'Status pengawasan kegiatan diperbarui.');
 
         return $this->redirect(url('/admin/kegiatan/' . $event['id']));
     }
@@ -163,7 +152,7 @@ final class AdminEventController extends Controller
             'registration_deadline' => 'required|date|before_or_equal:event_start_at',
             'status' => 'required|in:' . implode(',', EventStatus::values()),
             'rejection_reason' => 'nullable|string|max:2000',
-            'event_type' => 'nullable|in:competition,webinar,seminar',
+            'event_type' => 'nullable|in:competition,webinar,seminar,lomba',
             'registration_start_at' => 'nullable|date',
             'organizer_email' => 'nullable|email|max:190',
             'contact_number' => 'nullable|string|max:40',
@@ -248,66 +237,56 @@ final class AdminEventController extends Controller
             'source_url' => (string) $data['source_url'],
             'source_checked_at' => $this->toDbDate($data['source_checked_at']),
             'source_note' => $data['source_note'] ?? null,
-            'event_type' => trim((string) ($data['event_type'] ?? '')) ?: ($existing['event_type'] ?? null),
-            'registration_start_at' => trim((string) ($data['registration_start_at'] ?? '')) !== ''
-                ? $this->toDbDateTime($data['registration_start_at'])
-                : ($existing['registration_start_at'] ?? null),
-            'organizer_email' => trim((string) ($data['organizer_email'] ?? '')) ?: ($existing['organizer_email'] ?? null),
-            'contact_number' => trim((string) ($data['contact_number'] ?? '')) ?: ($existing['contact_number'] ?? null),
+            'event_type' => $data['event_type'] ?? null,
+            'registration_start_at' => ! empty($data['registration_start_at']) ? $this->toDbDateTime($data['registration_start_at']) : null,
+            'organizer_email' => $data['organizer_email'] ?? null,
+            'contact_number' => $data['contact_number'] ?? null,
         ];
     }
 
-    /** @param array<string, mixed> $event @return array<string, string> */
+    /**
+     * @param array<string, mixed> $event
+     * @return array<string, string>
+     */
     private function formValues(array $event): array
     {
+        $tz = new \DateTimeZone('Asia/Jakarta');
+        $formatLocal = static function (mixed $raw) use ($tz): string {
+            if (! is_string($raw) || trim($raw) === '') {
+                return '';
+            }
+            return (new \DateTimeImmutable($raw))->setTimezone($tz)->format('Y-m-d\TH:i');
+        };
+
+        $sourceChecked = '';
+        if (! empty($event['source_checked_at'])) {
+            $sourceChecked = (new \DateTimeImmutable((string) $event['source_checked_at']))->setTimezone($tz)->format('Y-m-d');
+        }
+
         return [
-            'event_start_at' => $this->localDateTime($event['event_start_at'] ?? null),
-            'event_end_at' => $this->localDateTime($event['event_end_at'] ?? null),
-            'registration_deadline' => $this->localDateTime($event['registration_deadline'] ?? null),
-            'registration_start_at' => $this->localDateTime($event['registration_start_at'] ?? null),
-            'source_checked_at' => $this->localDate($event['source_checked_at'] ?? null),
+            'event_start_at' => $formatLocal($event['event_start_at'] ?? null),
+            'event_end_at' => $formatLocal($event['event_end_at'] ?? null),
+            'registration_start_at' => $formatLocal($event['registration_start_at'] ?? null),
+            'registration_deadline' => $formatLocal($event['registration_deadline'] ?? null),
+            'source_checked_at' => $sourceChecked,
         ];
     }
 
     private function toDbDateTime(mixed $value): string
     {
-        return (new \DateTimeImmutable(trim((string) $value), new \DateTimeZone('Asia/Jakarta')))
-            ->format('Y-m-d H:i:sP');
+        $tz = new \DateTimeZone('Asia/Jakarta');
+        return (new \DateTimeImmutable((string) $value, $tz))->format('Y-m-d H:i:sP');
     }
 
     private function toDbDate(mixed $value): string
     {
-        return (new \DateTimeImmutable(trim((string) $value), new \DateTimeZone('Asia/Jakarta')))
-            ->setTime(0, 0)
-            ->format('Y-m-d H:i:sP');
-    }
-
-    private function localDateTime(mixed $value): string
-    {
-        if ($value === null || $value === '') {
-            return '';
-        }
-
-        return (new \DateTimeImmutable((string) $value))
-            ->setTimezone(new \DateTimeZone('Asia/Jakarta'))
-            ->format('Y-m-d\TH:i');
-    }
-
-    private function localDate(mixed $value): string
-    {
-        if ($value === null || $value === '') {
-            return '';
-        }
-
-        return (new \DateTimeImmutable((string) $value))
-            ->setTimezone(new \DateTimeZone('Asia/Jakarta'))
-            ->format('Y-m-d');
+        $tz = new \DateTimeZone('Asia/Jakarta');
+        return (new \DateTimeImmutable((string) $value, $tz))->format('Y-m-d');
     }
 
     private function now(): string
     {
-        return (new \DateTimeImmutable('now', new \DateTimeZone('Asia/Jakarta')))
-            ->format('Y-m-d H:i:sP');
+        return (new \DateTimeImmutable('now', new \DateTimeZone('Asia/Jakarta')))->format('Y-m-d H:i:sP');
     }
 
     /** @param array<string, mixed> $metadata */
