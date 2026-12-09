@@ -9,6 +9,8 @@
             <a href="<?= e(url('/daftar')) ?>" class="btn btn-ghost button button-secondary">Buat Akun</a>
         </div>
 
+        <?php require dirname(__DIR__) . '/partials/form-errors.php'; ?>
+
         <form method="post" action="<?= e(url('/masuk')) ?>">
             <?= csrf_field() ?>
             <input type="hidden" name="next" value="<?= e((string) ($_GET['next'] ?? '')) ?>">

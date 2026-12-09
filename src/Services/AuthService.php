@@ -55,11 +55,23 @@ final class AuthService
         }
 
         $user = $this->users->findByEmail($email);
-        $valid = $user !== null && password_verify($password, (string) $user['password']);
-        $status = $user === null ? null : ($user['account_status'] ?? null);
-        $active = $valid && (($status instanceof AccountStatus ? $status : AccountStatus::tryFrom((string) $status)) === AccountStatus::Active);
 
-        if (! $valid || ! $active) {
+        if ($user === null) {
+            $this->limiter->hit($key, (int) $limit['decay']);
+
+            throw new ValidationException(['email' => ['Email belum terdaftar.']], ['email' => $email]);
+        }
+
+        if (! password_verify($password, (string) $user['password'])) {
+            $this->limiter->hit($key, (int) $limit['decay']);
+
+            throw new ValidationException(['password' => ['Kata sandi salah.']], ['email' => $email]);
+        }
+
+        $status = $user['account_status'] ?? null;
+        $active = (($status instanceof AccountStatus ? $status : AccountStatus::tryFrom((string) $status)) === AccountStatus::Active);
+
+        if (! $active) {
             $this->limiter->hit($key, (int) $limit['decay']);
 
             throw new ValidationException(['email' => ['Email atau kata sandi salah.']], ['email' => $email]);
