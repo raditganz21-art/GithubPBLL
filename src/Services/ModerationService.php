@@ -142,6 +142,45 @@ final class ModerationService
     }
 
     /** @return array<string, mixed> */
+    public function unarchive(int $eventId, int $actorId, string $ip = '', ?string $userAgent = null): array
+    {
+        return $this->database->transaction(function () use ($eventId, $actorId, $ip, $userAgent): array {
+            $event = $this->events->findById($eventId);
+
+            if ($event === null) {
+                throw new ValidationException(['event' => ['Kegiatan tidak ditemukan.']]);
+            }
+
+            if (($event['status'] ?? '') !== EventStatus::Archived->value) {
+                throw new ValidationException(['status' => ['Hanya kegiatan yang diarsipkan yang bisa dibuka kembali.']]);
+            }
+
+            // Kembali ke Approved jika kegiatan pernah terbit, selain itu ke Draft agar ditinjau ulang.
+            $target = ! empty($event['published_at']) ? EventStatus::Approved : EventStatus::Draft;
+
+            $updated = $this->events->update($eventId, [
+                'status' => $target->value,
+                'archived_at' => null,
+            ]);
+
+            $this->logs->record(
+                $eventId,
+                $actorId,
+                ModerationAction::Unarchive,
+                null,
+                null,
+                null,
+                null,
+                EventStatus::Archived->value,
+                $target->value,
+            );
+            $this->audit($actorId, 'event.unarchive', $eventId, ['title' => $event['title']], $ip, $userAgent);
+
+            return $updated;
+        });
+    }
+
+    /** @return array<string, mixed> */
     private function transition(
         int $eventId,
         int $actorId,
