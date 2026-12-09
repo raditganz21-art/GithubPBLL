@@ -95,6 +95,7 @@ $router->post('/admin/moderasi/{event:id}/tolak', [AdminModerationController::cl
 $router->post('/admin/moderasi/{event:id}/minta-revisi', [AdminModerationController::class, 'requestChanges'])->name('admin.moderation.revision')->middleware('role:admin');
 $router->post('/admin/moderasi/{event:id}/token', [AdminModerationController::class, 'reissueToken'])->name('admin.moderation.token')->middleware('role:admin');
 $router->post('/admin/moderasi/{event:id}/arsipkan', [AdminModerationController::class, 'archive'])->name('admin.moderation.archive')->middleware('role:admin');
+$router->post('/admin/moderasi/{event:id}/buka-kembali', [AdminModerationController::class, 'unarchive'])->name('admin.moderation.unarchive')->middleware('role:admin');
 $router->get('/admin/kegiatan', [AdminEventController::class, 'index'])->name('admin.events.index')->middleware('role:admin');
 $router->get('/admin/kegiatan/baru', [AdminEventController::class, 'create'])->name('admin.events.create')->middleware('role:admin');
 $router->post('/admin/kegiatan', [AdminEventController::class, 'store'])->name('admin.events.store')->middleware('role:admin');
