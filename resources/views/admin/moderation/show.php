@@ -119,6 +119,11 @@ $tokenLink = $revisionToken !== '' && $revisionTokenEventId === (int) $event['id
                 <?= csrf_field() ?>
                 <button type="submit" class="button button-danger">Arsipkan</button>
             </form>
+        <?php else: ?>
+            <form method="post" action="<?= e(url('/admin/moderasi/' . $event['id'] . '/buka-kembali')) ?>" class="admin-form" onsubmit="return confirm('Buka kembali kegiatan ini? Kegiatan akan tampil lagi sesuai statusnya.')">
+                <?= csrf_field() ?>
+                <button type="submit" class="button button-secondary">Buka kembali</button>
+            </form>
         <?php endif; ?>
     </aside>
 </div>
