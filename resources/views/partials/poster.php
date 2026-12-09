@@ -8,6 +8,7 @@ $poster = trim((string) ($event['poster_path'] ?? ''));
 
 // Poster statis untuk lomba tertentu (dipakai jika belum ada poster yang diunggah).
 $staticPosters = [
+    'open-recruitment-tangan-terbuka-2027' => 'assets/img/posters/open-recruitment-tangan-terbuka-2027.png',
     'kti-kebijakan-publik-2026-2027' => 'assets/img/posters/kti-kebijakan-publik-2026-2027.png',
 ];
 $staticPoster = $staticPosters[(string) ($event['slug'] ?? '')] ?? null;
