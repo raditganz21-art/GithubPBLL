@@ -224,7 +224,7 @@ $navItems = [
         <?= $content ?>
     </main>
     <footer class="site-footer">
-        <p><?= $isAdmin ? 'CompHub — Panel Pengawasan & Moderasi Administrator.' : ($isOrganizer ? 'CompHub — Portal Penyelenggara Kegiatan.' : 'CompHub — direktori lomba kampus.') ?></p>
+        <p>CompHub — Akses mudah ke lomba dan kompetisi mahasiswa.</p>
     </footer>
 </body>
 </html>
