@@ -1,0 +1,10 @@
+.env
+.env.testing
+.git
+vendor
+tests
+docs
+storage/sessions/*
+storage/uploads/*
+storage/cache/*
+storage/logs/*
