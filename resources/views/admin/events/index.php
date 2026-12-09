@@ -116,6 +116,11 @@ foreach ($events->items as $row) {
                                         <?= csrf_field() ?>
                                         <button type="submit" class="button button-small button-danger">Arsipkan</button>
                                     </form>
+                                <?php else: ?>
+                                    <form method="post" action="<?= e(url('/admin/moderasi/' . $row['id'] . '/buka-kembali')) ?>" onsubmit="return confirm('Buka kembali kegiatan ini?')">
+                                        <?= csrf_field() ?>
+                                        <button type="submit" class="button button-small button-secondary">Buka kembali</button>
+                                    </form>
                                 <?php endif; ?>
                             </div>
                         </td>
