@@ -112,6 +112,15 @@ final class AdminModerationController extends Controller
         return $this->redirect(url('/admin/moderasi'));
     }
 
+    public function unarchive(Request $request): Response
+    {
+        $event = $this->findEvent($request);
+        $this->moderation->unarchive((int) $event['id'], $this->actorId(), $request->ip(), $request->header('user-agent'));
+        app()->session()->flash('status', 'Kegiatan dibuka kembali.');
+
+        return $this->redirect(url('/admin/moderasi/' . $event['id']));
+    }
+
     /** @return array<string, mixed> */
     private function findEvent(Request $request): array
     {
