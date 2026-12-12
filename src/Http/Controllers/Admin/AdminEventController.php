@@ -147,9 +147,9 @@ final class AdminEventController extends Controller
             'mode' => 'required|in:online,offline,hybrid',
             'location_text' => 'nullable|string|max:255',
             'platform_url' => 'nullable|url|max:500',
-            'event_start_at' => 'required|date',
-            'event_end_at' => 'required|date|after_or_equal:event_start_at',
-            'registration_deadline' => 'required|date|before_or_equal:event_start_at',
+            'event_start_at' => 'nullable|date',
+            'event_end_at' => 'nullable|date',
+            'registration_deadline' => 'required|date',
             'status' => 'required|in:' . implode(',', EventStatus::values()),
             'rejection_reason' => 'nullable|string|max:2000',
             'event_type' => 'nullable|in:competition,webinar,seminar,lomba',
@@ -213,6 +213,10 @@ final class AdminEventController extends Controller
         $archivedAt = $status === 'archived'
             ? (($existing['archived_at'] ?? null) ?: $this->now())
             : null;
+
+        $deadlineVal = $data['registration_deadline'];
+        $data['event_start_at'] = $deadlineVal;
+        $data['event_end_at'] = $deadlineVal;
 
         return [
             'provider_profile_id' => (int) $data['provider_profile_id'],
