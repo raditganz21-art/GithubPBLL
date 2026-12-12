@@ -68,7 +68,7 @@ $deadlineChecked = $deadlineValue === true || $deadlineValue === 1 || $deadlineV
             </select>
         </div>
         <div>
-            <label for="event_type">Jenis</label>
+            <label for="event_type">Kategori</label>
             <select id="event_type" name="event_type">
                 <option value="">Belum ditentukan</option>
                 <?php foreach (['competition' => 'Lomba', 'webinar' => 'Webinar', 'seminar' => 'Seminar'] as $value => $label): ?>
@@ -156,17 +156,6 @@ $deadlineChecked = $deadlineValue === true || $deadlineValue === 1 || $deadlineV
     <div>
         <label for="platform_url">Tautan platform daring</label>
         <input id="platform_url" name="platform_url" type="url" value="<?= e(old('platform_url', $event['platform_url'] ?? '')) ?>" maxlength="500">
-    </div>
-
-    <div class="admin-form-row">
-        <div>
-            <label for="event_start_at">Mulai</label>
-            <input id="event_start_at" name="event_start_at" type="datetime-local" value="<?= e(old('event_start_at', $values['event_start_at'] ?? '')) ?>" required>
-        </div>
-        <div>
-            <label for="event_end_at">Selesai</label>
-            <input id="event_end_at" name="event_end_at" type="datetime-local" value="<?= e(old('event_end_at', $values['event_end_at'] ?? '')) ?>" required>
-        </div>
     </div>
 
     <div class="admin-form-row">

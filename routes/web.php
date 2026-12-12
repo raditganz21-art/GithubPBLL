@@ -48,6 +48,8 @@ $router->post('/kegiatan/{event}/bookmark', [BookmarkController::class, 'store']
     ->name('events.bookmark.store')->middleware('auth', 'throttle:bookmark');
 $router->delete('/kegiatan/{event}/bookmark', [BookmarkController::class, 'destroy'])
     ->name('events.bookmark.destroy')->middleware('auth');
+$router->post('/kegiatan/{event}/report', [\App\Http\Controllers\Public\EventReportController::class, 'store'])
+    ->name('events.report.store')->middleware('auth');
 $router->get('/kegiatan/{slug}', [EventCatalogController::class, 'show'])->name('events.show');
 $router->get('/media/poster/{event:id}', [MediaController::class, 'poster'])->name('media.poster');
 $router->get('/media/guidebook/{event:id}', [MediaController::class, 'guidebook'])->name('media.guidebook');

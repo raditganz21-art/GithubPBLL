@@ -12,6 +12,9 @@ $type = EventType::tryFrom((string) ($event['event_type'] ?? ''));
 $start = new DateTimeImmutable((string) $event['event_start_at']);
 $end = new DateTimeImmutable((string) $event['event_end_at']);
 $organizer = (string) ($event['organizer_name'] ?: $event['organization_name']);
+$currentUser = auth_user();
+$isRegularUser = is_array($currentUser) && ($currentUser['role'] ?? '') === 'user';
+$isApprovedEvent = ($event['status'] ?? '') === 'approved';
 ?>
 <article class="event-detail">
     <nav class="breadcrumb" aria-label="Remah roti">
@@ -30,7 +33,6 @@ $organizer = (string) ($event['organizer_name'] ?: $event['organization_name']);
     <p class="event-organizer"><?= e($organizer) ?> &middot; <?= e($event['campus_name']) ?></p>
 
     <dl class="detail-facts">
-        <div><dt>Jadwal</dt><dd><?= e($dates->range($start, $end)) ?></dd></div>
         <div><dt>Tenggat pendaftaran</dt><dd><?php require dirname(__DIR__) . '/partials/deadline.php'; ?></dd></div>
         <div><dt>Hitung mundur</dt><dd><span data-countdown="<?= e((new DateTimeImmutable((string) $event['registration_deadline']))->format(DATE_ATOM)) ?>">—</span></dd></div>
         <div><dt>Mode</dt><dd><?= e(ucfirst((string) $event['mode'])) ?></dd></div>
@@ -40,7 +42,7 @@ $organizer = (string) ($event['organizer_name'] ?: $event['organization_name']);
         <?php if (! empty($event['platform_url'])): ?>
             <div><dt>Platform</dt><dd><a href="<?= e($event['platform_url']) ?>" target="_blank" rel="noopener noreferrer"><?= e($event['platform_url']) ?></a></dd></div>
         <?php endif; ?>
-        <div><dt>Kategori</dt><dd><?= e($event['category_name']) ?></dd></div>
+        <div><dt>Topik</dt><dd><?= e($event['category_name']) ?></dd></div>
     </dl>
 
     <section class="detail-section">
@@ -89,4 +91,45 @@ $organizer = (string) ($event['organizer_name'] ?: $event['organization_name']);
             </form>
         <?php endif; ?>
     </section>
+
+    <?php if ($isRegularUser && $isApprovedEvent): ?>
+        <section id="form-laporan" class="detail-section" style="margin-top:1.75rem;padding:1.25rem;border-radius:12px;border:1px solid rgba(239,68,68,0.28);background:rgba(15,23,42,0.45);">
+            <details>
+                <summary style="cursor:pointer;font-weight:600;color:#FCA5A5;">&#9873; Laporkan Kegiatan (Report)</summary>
+                <p class="muted-note" style="margin:0.65rem 0 1rem;">Sampaikan keluhan atau ketidaksesuaian informasi pada kegiatan ini untuk ditinjau oleh Administrator CompHub.</p>
+
+                <form method="post" action="<?= e(url('/kegiatan/' . $event['id'] . '/report')) ?>">
+                    <?= csrf_field() ?>
+
+                    <div class="filter-group">
+                        <label class="filter-label" for="report-reason">Jenis Keluhan / Alasan</label>
+                        <select id="report-reason" name="reason_code" class="glass-select" required>
+                            <option value="other" selected>Lainnya (Tulis keluhan Anda di bawah)</option>
+                            <option value="misleading_info">Informasi menyesatkan</option>
+                            <option value="broken_link">Tautan rusak</option>
+                            <option value="spam">Spam</option>
+                            <option value="scam">Penipuan</option>
+                            <option value="duplicate">Duplikat</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label class="filter-label" for="report-description">Detail Keluhan Anda *</label>
+                        <textarea
+                            id="report-description"
+                            name="description"
+                            class="glass-textarea"
+                            rows="4"
+                            placeholder="Ketikkan keluhan atau kendala yang Anda temukan mengenai kegiatan ini..."
+                            required
+                            minlength="10"
+                            maxlength="2000"
+                        ></textarea>
+                    </div>
+
+                    <button type="submit" class="button button-danger button-small">Kirim Laporan ke Admin</button>
+                </form>
+            </details>
+        </section>
+    <?php endif; ?>
 </article>
