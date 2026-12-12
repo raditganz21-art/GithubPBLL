@@ -61,6 +61,7 @@ final class OrganizerDashboardController extends Controller
             $_SESSION['organizer_name'] = (string) ($profile['organization_name'] ?? 'Penyelenggara');
 
             $profileId = (int) $profile['id'];
+            try { (new \App\Services\OrganizerNotificationMailer($this->database))->processEndedEvents($profileId); } catch (\Throwable) {}
             $rawEvents = $this->fetchOrganizerEvents($profileId, $userId);
 
             $viewsByEvent = [];

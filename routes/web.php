@@ -130,3 +130,5 @@ $router->post('/organizer/events', [OrganizerEventController::class, 'store'], [
 
 // Akses Terotorisasi Dokumen Keabsahan Penyelenggara (Khusus Admin)
 $router->get('/admin/providers/{id}/document', [AdminProviderController::class, 'streamVerificationDocument'], ['auth', 'active', 'role:admin']);
+
+$router->get('/organizer/status', [OrganizerAuthController::class, 'showStatus'])->name('organizer.status');

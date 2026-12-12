@@ -16,7 +16,6 @@ $activeQuery = $filter->q !== '' ? $filter->q : (string) ($_GET['q'] ?? '');
         <h1><?= e($eventType?->label() ?? 'Semua kegiatan') ?></h1>
         <p class="muted-note">Temukan lomba, webinar, dan seminar kampus. Masuk untuk membuka detail dan tautan pendaftaran.</p>
     </div>
-    <a class="btn btn-primary button" href="<?= e(url('/ajukan')) ?>">Ajukan Kegiatan</a>
 </div>
 
 <div class="top-search-wrapper">

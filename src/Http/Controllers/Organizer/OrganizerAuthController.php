@@ -233,6 +233,35 @@ final class OrganizerAuthController extends Controller
         return $this->redirect(url('/organizer/login'));
     }
 
+    public function showStatus(Request $request): Response
+    {
+        $email = mb_strtolower(trim((string) $request->input('email', '')), 'UTF-8');
+        $statusResult = null;
+
+        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) !== false) {
+            $statusResult = $this->database->selectOne(
+                "SELECT pp.organization_name, pp.provider_type, pp.verification_status,
+                        pp.verification_note, pp.rejection_reason, pp.verified_at, pp.created_at,
+                        u.name AS pic_name, u.email AS user_email
+                 FROM provider_profiles pp
+                 INNER JOIN users u ON u.id = pp.user_id
+                 WHERE LOWER(u.email) = :email OR LOWER(pp.official_email) = :email
+                 LIMIT 1",
+                ['email' => $email],
+            );
+
+            if ($statusResult === null) {
+                $this->flashMessage('error', 'Email institusi tersebut belum terdaftar sebagai penyelenggara di CompHub.');
+            }
+        }
+
+        return $this->renderPage('auth/organizer-status', [
+            'title' => 'Cek Status Verifikasi Penyelenggara',
+            'checkedEmail' => $email,
+            'statusResult' => $statusResult,
+        ]);
+    }
+
     /**
      * @param array<string, mixed> $knownValues
      * @return array{0: list<string>, 1: list<string>, 2: array<string, mixed>}

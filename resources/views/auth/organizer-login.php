@@ -19,7 +19,7 @@
                     id="org-login-email"
                     name="email"
                     class="glass-input"
-                    placeholder="panitia@kampus.ac.id"
+                    placeholder="panitia@polinema.ac.id"
                     autocomplete="email"
                     required
                 >
@@ -38,6 +38,7 @@
         </form>
 
         <div class="auth-links">
+            <a href="<?= e(url('/organizer/status')) ?>">Cek status verifikasi akun</a>
             <a href="<?= e(url('/lupa-sandi')) ?>">Lupa password?</a>
             <a href="<?= e(url('/masuk')) ?>">Masuk sebagai User / Admin</a>
         </div>
