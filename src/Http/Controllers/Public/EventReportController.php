@@ -15,6 +15,8 @@ use App\Repositories\Contracts\EventRepository;
 
 final class EventReportController extends Controller
 {
+    private const MAX_DESCRIPTION_CHARS = 5000;
+
     public function __construct(
         View $view,
         private readonly EventRepository $events,
@@ -46,8 +48,13 @@ final class EventReportController extends Controller
         }
 
         $description = trim((string) $request->input('description', ''));
-        if ($reasonCode === 'other' && mb_strlen($description) < 10) {
+        if ($reasonCode === 'other' && mb_strlen($description, 'UTF-8') < 10) {
             app()->session()->flash('error', 'Untuk alasan Lainnya, tuliskan keluhan Anda secara jelas (minimal 10 karakter).');
+            return $this->redirect(url('/kegiatan/' . $event['slug'] . '#form-laporan'));
+        }
+
+        if (mb_strlen($description, 'UTF-8') > self::MAX_DESCRIPTION_CHARS) {
+            app()->session()->flash('error', 'Detail keluhan maksimal ' . self::MAX_DESCRIPTION_CHARS . ' karakter.');
             return $this->redirect(url('/kegiatan/' . $event['slug'] . '#form-laporan'));
         }
 
@@ -62,7 +69,7 @@ final class EventReportController extends Controller
                 'eid' => $eventId,
                 'uid' => (int) $user['id'],
                 'reason' => $reasonCode,
-                'desc' => mb_substr($description, 0, 2000),
+                'desc' => $description,
             ],
         );
 
