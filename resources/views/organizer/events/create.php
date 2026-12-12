@@ -1,118 +1,112 @@
 <?php
 /** @var array<string, mixed> $profile */
-/** @var list<array<string, mixed>> $categories */
+/** @var list<array<string, mixed>> $topics */
+$profile = $profile ?? [];
+$topics = $topics ?? [];
 ?>
 <section class="container">
     <div class="page-head">
         <div>
-            <p class="eyebrow">Pengajuan Kegiatan Penyelenggara</p>
+            <p class="eyebrow">Portal Penyelenggara &bull; <?= e((string) ($profile['organization_name'] ?? '')) ?></p>
             <h1>Ajukan Kegiatan Baru</h1>
-            <p class="muted-note">Penyelenggara: <strong><?= e((string) ($profile['organization_name'] ?? 'Penyelenggara')) ?></strong>. Kegiatan akan ditinjau Administrator sebelum dipublikasikan.</p>
+            <p class="muted-note">Isi rincian kegiatan di bawah ini. Pengajuan akan diperiksa Administrator sebelum tayang di halaman publik CompHub.</p>
         </div>
         <a href="<?= e(url('/organizer/dashboard')) ?>" class="btn btn-ghost button button-secondary">&larr; Kembali ke Dashboard</a>
     </div>
 
-    <form method="post" action="<?= e(url('/organizer/events')) ?>" enctype="multipart/form-data" class="auth-card" style="max-width:780px;margin:0 auto;">
-        <?= csrf_field() ?>
+    <div class="auth-card auth-card-wide" style="max-width:780px;margin:0 auto;">
+        <form method="post" action="<?= e(url('/organizer/events')) ?>" enctype="multipart/form-data">
+            <?= csrf_field() ?>
 
-        <div class="filter-group">
-            <label class="filter-label" for="event_type">Jenis Kegiatan *</label>
-            <select id="event_type" name="event_type" class="glass-input" required>
-                <option value="">-- Pilih Jenis Kegiatan --</option>
-                <option value="lomba">Lomba</option>
-                <option value="webinar">Webinar</option>
-                <option value="seminar">Seminar</option>
-            </select>
-        </div>
-
-        <div class="filter-group">
-            <label class="filter-label" for="title">Judul Kegiatan *</label>
-            <input type="text" id="title" name="title" class="glass-input" placeholder="Contoh: Hackathon Nasional Mahasiswa 2026" required>
-        </div>
-
-        <div class="filter-group">
-            <label class="filter-label" for="category_id">Kategori / Topik *</label>
-            <select id="category_id" name="category_id" class="glass-input" required>
-                <option value="">-- Pilih Kategori --</option>
-                <?php foreach ($categories as $cat): ?>
-                    <option value="<?= (int) $cat['id'] ?>"><?= e((string) $cat['name']) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-
-        <div class="filter-group">
-            <label class="filter-label" for="description">Deskripsi Kegiatan *</label>
-            <textarea id="description" name="description" rows="4" class="glass-input" placeholder="Jelaskan gambaran acara, manfaat, dan rangkaian kegiatan..." required></textarea>
-        </div>
-
-        <div class="filter-group">
-            <label class="filter-label" for="requirements">Syarat &amp; Ketentuan Peserta</label>
-            <textarea id="requirements" name="requirements" rows="3" class="glass-input" placeholder="Contoh: Mahasiswa aktif D3/D4/S1, tim maksimal 3 orang..."></textarea>
-        </div>
-
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
             <div class="filter-group">
-                <label class="filter-label" for="mode">Mode Pelaksanaan *</label>
-                <select id="mode" name="mode" class="glass-input" required>
-                    <option value="online">Online</option>
-                    <option value="offline">Offline</option>
-                    <option value="hybrid">Hybrid</option>
+                <label class="filter-label" for="event-type">Kategori *</label>
+                <select id="event-type" name="event_type" class="glass-select" required>
+                    <option value="">-- Pilih Kategori --</option>
+                    <option value="lomba" <?= old('event_type') === 'lomba' ? 'selected' : '' ?>>Lomba</option>
+                    <option value="seminar" <?= old('event_type') === 'seminar' ? 'selected' : '' ?>>Seminar</option>
+                    <option value="webinar" <?= old('event_type') === 'webinar' ? 'selected' : '' ?>>Webinar</option>
                 </select>
             </div>
 
             <div class="filter-group">
-                <label class="filter-label" for="location_text">Lokasi / Platform</label>
-                <input type="text" id="location_text" name="location_text" class="glass-input" placeholder="Zoom / Aula Kampus / Kota">
-            </div>
-        </div>
-
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
-            <div class="filter-group">
-                <label class="filter-label" for="event_start_at">Waktu Mulai Pelaksanaan *</label>
-                <input type="datetime-local" id="event_start_at" name="event_start_at" class="glass-input" required>
-            </div>
-
-            <div class="filter-group">
-                <label class="filter-label" for="event_end_at">Waktu Selesai Pelaksanaan</label>
-                <input type="datetime-local" id="event_end_at" name="event_end_at" class="glass-input">
-            </div>
-        </div>
-
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
-            <div class="filter-group">
-                <label class="filter-label" for="registration_start_at">Pendaftaran Dibuka</label>
-                <input type="datetime-local" id="registration_start_at" name="registration_start_at" class="glass-input">
+                <label class="filter-label" for="topic-slug">Topik *</label>
+                <select id="topic-slug" name="topic_slug" class="glass-select" required>
+                    <option value="">-- Pilih Topik --</option>
+                    <option value="umum" <?= old('topic_slug') === 'umum' ? 'selected' : '' ?>>Umum</option>
+                    <option value="teknologi" <?= old('topic_slug') === 'teknologi' ? 'selected' : '' ?>>Teknologi</option>
+                    <option value="bisnis" <?= old('topic_slug') === 'bisnis' ? 'selected' : '' ?>>Bisnis</option>
+                    <option value="akademik" <?= old('topic_slug') === 'akademik' ? 'selected' : '' ?>>Akademik</option>
+                </select>
             </div>
 
             <div class="filter-group">
-                <label class="filter-label" for="registration_deadline">Tenggat Waktu Pendaftaran *</label>
-                <input type="datetime-local" id="registration_deadline" name="registration_deadline" class="glass-input" required>
+                <label class="filter-label" for="event-title">Judul Kegiatan *</label>
+                <input type="text" id="event-title" name="title" class="glass-input" placeholder="Contoh: Hackathon Nasional Mahasiswa 2026" value="<?= e(old('title')) ?>" required>
             </div>
-        </div>
 
-        <div class="filter-group">
-            <label class="filter-label" for="registration_url">Tautan Pendaftaran Resmi *</label>
-            <input type="url" id="registration_url" name="registration_url" class="glass-input" placeholder="https://..." required>
-        </div>
+            <div class="filter-group">
+                <label class="filter-label" for="event-mode">Mode Pelaksanaan *</label>
+                <select id="event-mode" name="mode" class="glass-select" required>
+                    <option value="online" <?= old('mode', 'online') === 'online' ? 'selected' : '' ?>>Online (Daring)</option>
+                    <option value="offline" <?= old('mode') === 'offline' ? 'selected' : '' ?>>Offline (Luring)</option>
+                    <option value="hybrid" <?= old('mode') === 'hybrid' ? 'selected' : '' ?>>Hybrid</option>
+                </select>
+            </div>
 
-        <div class="filter-group">
-            <label class="filter-label" for="source_url">Tautan Informasi / Publikasi Resmi (Opsional)</label>
-            <input type="url" id="source_url" name="source_url" class="glass-input" placeholder="https://instagram.com/... atau website resmi">
-        </div>
+            <div class="filter-group">
+                <label class="filter-label" for="event-location">Lokasi / Platform Pelaksanaan</label>
+                <input type="text" id="event-location" name="location" class="glass-input" placeholder="Contoh: Zoom Meeting / Gedung Aula Polinema Malang" value="<?= e(old('location')) ?>">
+            </div>
 
-        <div class="filter-group">
-            <label class="filter-label" for="poster">Poster Kegiatan (JPG / PNG / WebP, Maks. 5 MB) *</label>
-            <input type="file" id="poster" name="poster" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="glass-input" required>
-        </div>
+            <div class="filter-group">
+                <label class="filter-label" for="reg-open">Pendaftaran Dibuka</label>
+                <input type="datetime-local" id="reg-open" name="registration_open_at" class="glass-input" value="<?= e(old('registration_open_at')) ?>">
+            </div>
 
-        <div class="filter-group">
-            <label class="filter-label" for="guidebook">Guidebook / Tor PDF (Opsional, Maks. 10 MB)</label>
-            <input type="file" id="guidebook" name="guidebook" accept=".pdf,application/pdf" class="glass-input">
-        </div>
+            <div class="filter-group">
+                <label class="filter-label" for="reg-deadline">Tenggat Waktu Pendaftaran *</label>
+                <input type="datetime-local" id="reg-deadline" name="registration_deadline" class="glass-input" value="<?= e(old('registration_deadline')) ?>" required>
+            </div>
 
-        <div style="display:flex;gap:0.75rem;justify-content:flex-end;margin-top:1.25rem;">
-            <a href="<?= e(url('/organizer/dashboard')) ?>" class="btn btn-ghost button button-secondary">Batal</a>
-            <button type="submit" class="btn btn-primary button">Kirim Pengajuan Kegiatan</button>
-        </div>
-    </form>
+            <div class="filter-group">
+                <label class="filter-label" for="reg-url">Tautan Pendaftaran Resmi *</label>
+                <input type="url" id="reg-url" name="registration_url" class="glass-input" placeholder="https://formulir-pendaftaran.ac.id/daftar" value="<?= e(old('registration_url')) ?>" required>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label" for="contact-email">Email Kontak Panitia</label>
+                <input type="email" id="contact-email" name="organizer_email" class="glass-input" value="<?= e(old('organizer_email', (string) ($profile['official_email'] ?? ''))) ?>">
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label" for="event-summary">Ringkasan Singkat *</label>
+                <textarea id="event-summary" name="summary" class="glass-textarea" rows="3" placeholder="Ringkasan singkat kegiatan (1-2 kalimat)..." required><?= e(old('summary')) ?></textarea>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label" for="event-description">Deskripsi Lengkap Kegiatan *</label>
+                <textarea id="event-description" name="description" class="glass-textarea" rows="5" placeholder="Jelaskan detail kegiatan, linimasa, peserta sasaran, serta informasi penting lainnya..." required><?= e(old('description')) ?></textarea>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label" for="event-requirements">Persyaratan Peserta (Opsional)</label>
+                <textarea id="event-requirements" name="requirements" class="glass-textarea" rows="3" placeholder="Contoh: Mahasiswa aktif D3/D4/S1, tim maksimal 3 orang..."><?= e(old('requirements')) ?></textarea>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label" for="event-benefits">Manfaat / Hadiah (Opsional)</label>
+                <textarea id="event-benefits" name="benefits" class="glass-textarea" rows="3" placeholder="Contoh: Sertifikat nasional, uang pembinaan..."><?= e(old('benefits')) ?></textarea>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label" for="event-poster">Poster Kegiatan (Opsional, JPG/PNG/WEBP Maks. 2MB)</label>
+                <input type="file" id="event-poster" name="poster" class="glass-input" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+            </div>
+
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.25rem;">
+                <button type="submit" class="btn btn-primary button">Kirim Pengajuan Kegiatan</button>
+                <a href="<?= e(url('/organizer/dashboard')) ?>" class="btn btn-ghost button button-secondary">Batal</a>
+            </div>
+        </form>
+    </div>
 </section>

@@ -71,6 +71,7 @@ final class ModerationService
                 EventStatus::ChangesRequested->value,
             );
             $this->audit($actorId, 'event.request_changes', $eventId, ['reason' => trim($reason)], $ip, $userAgent);
+            try { (new OrganizerNotificationMailer($this->database))->sendModerationDecision($eventId, 'changes_requested', trim($reason)); } catch (\Throwable) {}
 
             return ['event' => $event, 'token' => $token];
         });
@@ -233,6 +234,7 @@ final class ModerationService
                 $next->value,
             );
             $this->audit($actorId, 'event.' . $action->value, $eventId, ['previous' => $current->value, 'new' => $next->value], $ip, $userAgent);
+            try { (new OrganizerNotificationMailer($this->database))->sendModerationDecision($eventId, $next->value, $reason); } catch (\Throwable) {}
 
             return $updated;
         });

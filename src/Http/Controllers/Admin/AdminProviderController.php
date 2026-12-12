@@ -15,6 +15,7 @@ use App\Enums\VerificationStatus;
 use App\Http\Controllers\Controller;
 use App\Repositories\Contracts\AuditLogRepository;
 use App\Repositories\Contracts\ProviderProfileRepository;
+use App\Support\BrevoMailer;
 
 final class AdminProviderController extends Controller
 {
@@ -57,6 +58,8 @@ final class AdminProviderController extends Controller
     public function update(Request $request): Response
     {
         $provider = $this->findProvider($request);
+        $previousStatus = (string) ($provider['verification_status'] ?? 'pending');
+
         $data = (new Validator($request->all(), [], [
             'organization_name' => 'required|string|min:2|max:150',
             'campus_name' => 'nullable|string|max:150',
@@ -74,6 +77,8 @@ final class AdminProviderController extends Controller
         ]))->validate();
 
         $status = VerificationStatus::from((string) $data['verification_status']);
+        $note = trim((string) ($data['verification_note'] ?? ''));
+
         $attributes = [
             'organization_name' => trim((string) $data['organization_name']),
             'campus_name' => trim((string) ($data['campus_name'] ?? '')) ?: '-',
@@ -81,7 +86,7 @@ final class AdminProviderController extends Controller
             'website_url' => $data['website_url'] ?? null,
             'description' => $data['description'] ?? null,
             'verification_status' => $status->value,
-            'verification_note' => $data['verification_note'] ?? null,
+            'verification_note' => $note !== '' ? $note : null,
         ];
 
         if ($status === VerificationStatus::Verified) {
@@ -103,10 +108,18 @@ final class AdminProviderController extends Controller
             if ($status === VerificationStatus::Rejected) {
                 $db->execute(
                     'UPDATE provider_profiles SET rejection_reason = :reason WHERE id = :pid',
-                    ['reason' => $data['verification_note'] ?? 'Ditangguhkan oleh Administrator.', 'pid' => (int) $provider['id']],
+                    ['reason' => $note !== '' ? $note : 'Dokumen keabsahan belum memenuhi syarat.', 'pid' => (int) $provider['id']],
                 );
             }
         } catch (\Throwable) {
+        }
+
+        $emailInfo = '';
+        if ($previousStatus !== $status->value && in_array($status, [VerificationStatus::Verified, VerificationStatus::Rejected], true)) {
+            $sentCount = $this->notifyProviderDecision($provider, $attributes, $status, $note);
+            $emailInfo = $sentCount > 0
+                ? ' Notifikasi keputusan telah dikirim ke email penyelenggara.'
+                : ' Namun pengiriman email notifikasi terkendala; penyelenggara tetap dapat mengecek status lewat portal.';
         }
 
         $this->audit->record(
@@ -115,12 +128,12 @@ final class AdminProviderController extends Controller
             'provider.update',
             'provider',
             (int) $provider['id'],
-            ['verification_status' => $status->value],
+            ['previous_status' => $previousStatus, 'verification_status' => $status->value],
             $request->ip(),
             $request->header('user-agent'),
         );
 
-        app()->session()->flash('status', 'Status verifikasi penyelenggara diperbarui.');
+        app()->session()->flash('status', 'Status verifikasi penyelenggara diperbarui.' . $emailInfo);
 
         return $this->redirect(url('/admin/penyedia'));
     }
@@ -132,7 +145,6 @@ final class AdminProviderController extends Controller
         $userId = (int) ($provider['user_id'] ?? 0);
         $orgName = (string) ($provider['organization_name'] ?? '-');
 
-        // Hapus berkas dokumen keabsahan jika ada
         if (! empty($provider['verification_document_path'])) {
             $safeFile = basename((string) $provider['verification_document_path']);
             $root = dirname(__DIR__, 4);
@@ -148,10 +160,8 @@ final class AdminProviderController extends Controller
 
         $db = Database::connectFromConfig();
         $db->transaction(function (Database $tx) use ($providerId, $userId): void {
-            // Hapus profil penyelenggara (events terkait ikut terhapus via ON DELETE CASCADE)
             $tx->execute('DELETE FROM provider_profiles WHERE id = :pid', ['pid' => $providerId]);
 
-            // Hapus akun login penyelenggara jika bukan admin
             if ($userId > 0) {
                 $tx->execute(
                     "DELETE FROM users WHERE id = :uid AND role = 'provider'",
@@ -234,6 +244,79 @@ final class AdminProviderController extends Controller
             'X-Content-Type-Options' => 'nosniff',
             'Content-Length' => (string) strlen($binary),
         ]);
+    }
+
+    /**
+     * Mengirim notifikasi keputusan verifikasi ke email institusi/akun penyelenggara via Brevo API.
+     *
+     * @param array<string, mixed> $provider
+     * @param array<string, mixed> $attributes
+     */
+    private function notifyProviderDecision(
+        array $provider,
+        array $attributes,
+        VerificationStatus $status,
+        string $note,
+    ): int {
+        $recipients = [];
+        foreach ([
+            mb_strtolower(trim((string) ($provider['user_email'] ?? ''))),
+            mb_strtolower(trim((string) ($attributes['official_email'] ?? ''))),
+        ] as $addr) {
+            if ($addr !== '' && filter_var($addr, FILTER_VALIDATE_EMAIL) !== false) {
+                $recipients[$addr] = true;
+            }
+        }
+
+        if ($recipients === []) {
+            return 0;
+        }
+
+        $orgName = htmlspecialchars((string) $attributes['organization_name'], ENT_QUOTES, 'UTF-8');
+        $picName = htmlspecialchars((string) ($provider['user_name'] ?? 'Penyelenggara'), ENT_QUOTES, 'UTF-8');
+        $loginUrl = url('/organizer/login');
+        $statusUrl = url('/organizer/status');
+
+        if ($status === VerificationStatus::Verified) {
+            $subject = "[CompHub] Akun Penyelenggara {$attributes['organization_name']} Telah Diverifikasi";
+            $html = <<<HTML
+<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;background:#ffffff;color:#0f172a;">
+    <span style="display:inline-block;padding:4px 12px;border-radius:999px;background:#dcfce7;color:#166534;font-size:12px;font-weight:700;">Verifikasi Diterima (Aktif)</span>
+    <h2 style="margin:12px 0 8px;color:#0f172a;">Selamat, Akun Penyelenggara Anda Telah Aktif</h2>
+    <p style="margin:0 0 14px;font-size:14px;color:#475569;">Halo <strong>{$picName}</strong> ({$orgName}),</p>
+    <p style="margin:0 0 16px;font-size:14px;">Administrator CompHub telah memverifikasi dokumen keabsahan lembaga Anda. Sekarang Anda sudah dapat masuk ke Dashboard Penyelenggara untuk mengajukan kegiatan lomba, webinar, maupun seminar.</p>
+    <a href="{$loginUrl}" style="display:inline-block;padding:11px 20px;background:#2563eb;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px;">Masuk ke Dashboard Penyelenggara</a>
+</div>
+HTML;
+        } else {
+            $reasonText = $note !== '' ? $note : 'Dokumen keabsahan lembaga belum memenuhi ketentuan verifikasi CompHub.';
+            $safeReason = nl2br(htmlspecialchars($reasonText, ENT_QUOTES, 'UTF-8'));
+            $subject = "[CompHub] Status Pendaftaran Penyelenggara {$attributes['organization_name']}";
+            $html = <<<HTML
+<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;background:#ffffff;color:#0f172a;">
+    <span style="display:inline-block;padding:4px 12px;border-radius:999px;background:#fee2e2;color:#991b1b;font-size:12px;font-weight:700;">Pendaftaran Ditolak / Ditangguhkan</span>
+    <h2 style="margin:12px 0 8px;color:#0f172a;">Pembaruan Verifikasi Akun Penyelenggara</h2>
+    <p style="margin:0 0 14px;font-size:14px;color:#475569;">Halo <strong>{$picName}</strong> ({$orgName}),</p>
+    <p style="margin:0 0 14px;font-size:14px;">Mohon maaf, pengajuan akun penyelenggara Anda belum dapat disetujui dengan catatan berikut:</p>
+    <div style="padding:14px;background:#fef2f2;border-left:4px solid #dc2626;border-radius:6px;margin-bottom:18px;font-size:14px;color:#7f1d1d;">
+        {$safeReason}
+    </div>
+    <p style="margin:0 0 16px;font-size:13px;color:#64748b;">Anda dapat memeriksa rincian status pendaftaran kapan saja melalui halaman pengecekan status penyelenggara.</p>
+    <a href="{$statusUrl}" style="display:inline-block;padding:10px 18px;background:#334155;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px;">Cek Status Pendaftaran</a>
+</div>
+HTML;
+        }
+
+        $brevo = new BrevoMailer();
+        $sent = 0;
+        foreach (array_keys($recipients) as $recipientEmail) {
+            $res = $brevo->sendTransactional($recipientEmail, (string) ($provider['user_name'] ?? ''), $subject, $html);
+            if ($res['success']) {
+                $sent++;
+            }
+        }
+
+        return $sent;
     }
 
     /** @return array<string, mixed> */

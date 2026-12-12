@@ -49,6 +49,7 @@ final class NotificationController extends Controller
 
             $organizerUpdates = [];
             if ($profile !== null) {
+                try { (new \App\Services\OrganizerNotificationMailer($db))->processEndedEvents((int) $profile['id']); } catch (\Throwable) {}
                 $organizerUpdates = $db->select(
                     "SELECT e.*, c.name AS category_name
                      FROM events e
