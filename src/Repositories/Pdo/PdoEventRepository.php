@@ -422,14 +422,25 @@ final class PdoEventRepository extends PdoRepository implements EventRepository
     {
         // Pencarian hanya memeriksa kolom judul kegiatan (e.title) secara case-insensitive
         // Setiap kata dicari di judul atau nama penyelenggara, jadi "seminar himatika" tetap ketemu
+        // Kata "lomba", "webinar", "seminar" juga cocok dengan jenis kegiatan
+        $categoryWords = ['lomba' => 'competition', 'webinar' => 'webinar', 'seminar' => 'seminar'];
         $terms = preg_split('/\s+/', trim($filter->q), -1, PREG_SPLIT_NO_EMPTY) ?: [];
         foreach (array_slice($terms, 0, 6) as $index => $term) {
             $escapedTerm = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_substr($term, 0, 100));
             $titleParam = 'keyword' . $index . 't';
             $organizerParam = 'keyword' . $index . 'o';
-            $where[] = "(e.title ILIKE :{$titleParam} OR e.organizer_name ILIKE :{$organizerParam})";
+            $conditions = ["e.title ILIKE :{$titleParam}", "e.organizer_name ILIKE :{$organizerParam}"];
             $params[$titleParam] = '%' . $escapedTerm . '%';
             $params[$organizerParam] = '%' . $escapedTerm . '%';
+
+            $typeKey = mb_strtolower($term);
+            if (isset($categoryWords[$typeKey])) {
+                $typeParam = 'keyword' . $index . 'e';
+                $conditions[] = "e.event_type = :{$typeParam}";
+                $params[$typeParam] = $categoryWords[$typeKey];
+            }
+
+            $where[] = '(' . implode(' OR ', $conditions) . ')';
         }
 
         if ($filter->category !== '') {
