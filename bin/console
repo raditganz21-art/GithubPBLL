@@ -54,6 +54,7 @@ switch ($command) {
             $database->exec((string) file_get_contents($root . '/database/schema.sql'));
             $database->exec((string) file_get_contents($root . '/database/seed/categories.sql'));
             $database->exec((string) file_get_contents($root . '/database/seed/events-2026-12.sql'));
+            $database->exec((string) file_get_contents($root . '/database/seed/events-2026-12-pdf.sql'));
         });
         consoleLine('Migrasi selesai: ' . Config::get('app.database.database'));
         break;
