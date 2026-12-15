@@ -118,5 +118,25 @@
     "registration_deadline": "2027-01-07T23:59:59+07:00",
     "deadline_confirmed": true,
     "status": "approved"
+  },
+  {
+    "title": "IT Competition (ITC-TI) 2027: Incident Response Competition",
+    "slug": "itc-ti-2027-incident-response",
+    "category": "lomba",
+    "organizer": "Institut Informatika dan Bisnis Darmajaya",
+    "description": "Lomba Incident Response bagian dari IT Competition (ITC-TI) 2027. Peserta menganalisis 12 studi kasus insiden keamanan pada babak penyisihan secara online, dan 6 tim terbaik melaju ke babak final onsite di Institut Informatika dan Bisnis Darmajaya.",
+    "requirements": "Untuk siswa SMA/SMK sederajat. Kategori individu, maksimal 2 peserta per sekolah.",
+    "registration_url": "https://itcom.darmajaya.ac.id/auth/register",
+    "source_url": "https://itcom.darmajaya.ac.id",
+    "source_checked_at": "2026-12-15T13:50:00+07:00",
+    "source_note": "Alur dari poster resmi ITC-TI 2027 Incident Response: tutup pendaftaran 22 Desember 2026 pukul 23.59 WIB, technical meeting 23 Desember 2026 via Zoom, babak penyisihan 26 Desember 2026 online, pengumuman final 28 Desember 2026, dan babak final 13 Januari 2027 onsite.",
+    "mode": "hybrid",
+    "location_text": "Institut Informatika dan Bisnis Darmajaya (babak final)",
+    "platform_url": null,
+    "event_start_at": "2026-12-26T00:00:00+07:00",
+    "event_end_at": "2027-01-13T23:59:59+07:00",
+    "registration_deadline": "2026-12-22T23:59:59+07:00",
+    "deadline_confirmed": true,
+    "status": "approved"
   }
 ]
