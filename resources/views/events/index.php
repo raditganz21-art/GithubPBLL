@@ -36,12 +36,12 @@ $activeQuery = $filter->q !== '' ? $filter->q : (string) ($_GET['q'] ?? '');
     <nav class="category-pills" aria-label="Kategori Kegiatan">
         <a href="<?= e(url('/kegiatan')) ?>" class="pill-btn <?= $activeType === '' ? 'is-active' : '' ?>">Semua</a>
         <?php foreach ($types as $type): ?>
-            <span
-                class="pill-btn pill-static <?= $activeType === $type->value ? 'is-active' : '' ?>"
-                aria-disabled="true"
+            <a
+                href="<?= e(url('/kegiatan?type=' . rawurlencode($type->value))) ?>"
+                class="pill-btn <?= $activeType === $type->value ? 'is-active' : '' ?>"
             >
                 <?= e($type->label()) ?>
-            </span>
+            </a>
         <?php endforeach; ?>
     </nav>
 </div>
