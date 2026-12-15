@@ -10,6 +10,8 @@ $poster = trim((string) ($event['poster_path'] ?? ''));
 $staticPosters = [
     'open-recruitment-tangan-terbuka-2027' => 'assets/img/posters/open-recruitment-tangan-terbuka-2027.png',
     'kti-kebijakan-publik-2026-2027' => 'assets/img/posters/kti-kebijakan-publik-2026-2027.png',
+    'dnroboco-summo-bot-2027' => 'assets/img/posters/dnroboco-2027.png',
+    'dnroboco-soccer-bot-2027' => 'assets/img/posters/dnroboco-2027.png',
 ];
 $staticPoster = $staticPosters[(string) ($event['slug'] ?? '')] ?? null;
 ?>
