@@ -65,6 +65,19 @@ final class PdoEventRepository extends PdoRepository implements EventRepository
         );
     }
 
+    public function findClosingCompetitions(int $limit): array
+    {
+        return $this->database->select(
+            self::SELECT . " WHERE e.status = 'approved' AND e.archived_at IS NULL AND c.is_active = TRUE
+                AND p.verification_status = 'verified'
+                AND e.event_type = 'competition'
+                AND (e.registration_start_at IS NULL OR e.registration_start_at <= now())
+                AND e.registration_deadline >= now()
+                ORDER BY e.registration_deadline ASC, e.id ASC LIMIT " . max(1, min(50, $limit)),
+            [],
+        );
+    }
+
     public function findDeadlineSoon(int $limit): array
     {
         return $this->database->select(
