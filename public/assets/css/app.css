@@ -1376,6 +1376,18 @@ textarea,
   border: 1px solid rgba(255, 255, 255, 0.24);
 }
 
+/* Halaman detail menampilkan poster utuh, tanpa dipotong ke rasio 16:10 */
+.event-detail > .event-poster {
+  aspect-ratio: auto;
+  height: auto;
+  align-items: stretch;
+}
+
+.event-detail > .event-poster img {
+  height: auto;
+  object-fit: contain;
+}
+
 .detail-facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
