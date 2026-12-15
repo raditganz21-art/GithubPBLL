@@ -64,7 +64,7 @@
 
         <div class="auth-links">
             <a href="<?= e(url('/organizer/login')) ?>">Sudah terdaftar? Masuk Penyelenggara</a>
-            <a href="<?= e(url('/masuk')) ?>">Masuk sebagai User / Admin</a>
+            <a href="<?= e(url('/masuk')) ?>">Masuk sebagai User</a>
         </div>
     </div>
 </section>
