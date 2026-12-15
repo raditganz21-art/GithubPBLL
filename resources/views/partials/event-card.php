@@ -21,7 +21,9 @@ $excerpt = mb_substr($description, 0, 110) . (mb_strlen($description) > 110 ? 'â
 $savedState = ($isSaved ?? false) || in_array((int) ($event['id'] ?? 0), $savedIds ?? [], true);
 ?>
 <article class="glass-card event-card" tabindex="0" data-event-id="<?= (int) ($event['id'] ?? 0) ?>">
-    <?php require __DIR__ . '/poster.php'; ?>
+    <a class="event-poster-link" href="<?= e($detailUrl) ?>" aria-label="Lihat detail <?= e((string) ($event['title'] ?? 'kegiatan')) ?>">
+        <?php require __DIR__ . '/poster.php'; ?>
+    </a>
 
     <div class="card-body event-card-body">
         <div class="event-card-head">
