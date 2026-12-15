@@ -523,6 +523,11 @@ body {
   border-color: rgba(255, 255, 255, 0.4);
 }
 
+.pill-btn.pill-static {
+  cursor: default;
+  pointer-events: none;
+}
+
 .pill-btn.is-active,
 .pill-btn[aria-current="page"],
 .type-tabs a.is-active,
