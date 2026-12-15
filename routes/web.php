@@ -105,6 +105,9 @@ $router->get('/admin/kegiatan/{event:id}', [AdminEventController::class, 'edit']
 $router->post('/admin/kegiatan/{event:id}', [AdminEventController::class, 'update'])->name('admin.events.update')->middleware('role:admin');
 $router->post('/admin/kegiatan/{event:id}/hapus', [AdminEventController::class, 'destroy'])->name('admin.events.destroy')->middleware('role:admin');
 
+$router->get('/admin/impor', [\App\Http\Controllers\Admin\AdminImportController::class, 'index'])->name('admin.import.index')->middleware('role:admin');
+$router->post('/admin/impor', [\App\Http\Controllers\Admin\AdminImportController::class, 'store'])->name('admin.import.store')->middleware('role:admin');
+
 $router->get('/admin/penyedia', [AdminProviderController::class, 'index'])->name('admin.providers.index')->middleware('role:admin');
 $router->get('/admin/penyedia/{provider}', [AdminProviderController::class, 'edit'])->name('admin.providers.edit')->middleware('role:admin');
 $router->post('/admin/penyedia/{provider}', [AdminProviderController::class, 'update'])->name('admin.providers.update')->middleware('role:admin');
