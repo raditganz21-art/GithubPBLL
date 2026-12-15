@@ -140,17 +140,6 @@ $isApprovedEvent = ($event['status'] ?? '') === 'approved';
             </form>
         </div>
 
-        <button
-            type="button"
-            class="floating-report-trigger"
-            id="floating-report-trigger"
-            aria-expanded="false"
-            aria-controls="floating-report-card"
-            title="Laporkan kegiatan ini"
-        >
-            <span class="floating-report-badge" aria-hidden="true">!</span>
-            <span>Report</span>
-        </button>
     </div>
 
 <script src="<?= e(asset('/assets/js/report-dock.js')) ?>" defer></script>
