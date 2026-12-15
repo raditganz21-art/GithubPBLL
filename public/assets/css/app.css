@@ -2034,3 +2034,10 @@ textarea,
   background: rgba(220, 38, 38, 0.38);
   color: #ffffff;
 }
+
+/* Poster kartu bisa diklik untuk membuka detail */
+.event-poster-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
