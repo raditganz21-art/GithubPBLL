@@ -205,18 +205,6 @@ a:hover {
   transition: var(--transition-smooth);
 }
 
-.nav-links > span.nav-static {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0.4rem 0.85rem;
-  color: var(--text-secondary);
-  font-weight: 600;
-  font-size: 0.92rem;
-  cursor: default;
-  user-select: none;
-}
-
 .nav-links > a:hover,
 .nav-links > a[aria-current="page"],
 .nav-link:hover,
@@ -533,11 +521,6 @@ body {
   color: var(--text-primary);
   background: rgba(255, 255, 255, 0.16);
   border-color: rgba(255, 255, 255, 0.4);
-}
-
-.pill-btn.pill-static {
-  cursor: default;
-  pointer-events: none;
 }
 
 .pill-btn.is-active,
