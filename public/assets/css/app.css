@@ -368,6 +368,20 @@ a:hover {
   font-size: 0.9rem;
 }
 
+/* Footer selalu di bawah layar, meski isi halaman pendek */
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+.site-main {
+  flex: 1 0 auto;
+}
+
+.site-footer {
+  margin-top: auto;
+}
+
 /* ==========================================================================
    2. BUTTONS & CATEGORY PILLS
    ========================================================================== */
