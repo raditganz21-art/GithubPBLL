@@ -9,7 +9,7 @@
     const descInput = document.getElementById('report-description');
     const descLabel = document.getElementById('report-description-label');
 
-    if (!dock || !trigger || !card || !form || !reasonSelect || !descInput) return;
+    if (!dock || !card || !form || !reasonSelect || !descInput) return;
 
     function syncComplaintField() {
         const isOther = reasonSelect.value === 'other';
@@ -35,7 +35,7 @@
         }
     }
 
-    trigger.addEventListener('click', () => toggleCard());
+    trigger?.addEventListener('click', () => toggleCard());
     closeBtn?.addEventListener('click', () => toggleCard(false));
     resetBtn?.addEventListener('click', () => {
         form.reset();
