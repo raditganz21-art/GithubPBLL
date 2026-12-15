@@ -41,16 +41,6 @@ $years = [$baseYear, $baseYear + 1];
         <?php endif; ?>
 
         <div class="filter-group">
-            <label class="filter-label" for="filter-type">Jenis Kegiatan</label>
-            <select id="filter-type" name="type" class="glass-select">
-                <option value="">Semua Jenis</option>
-                <option value="lomba" <?= $activeType === 'lomba' ? 'selected' : '' ?>>Lomba</option>
-                <option value="webinar" <?= $activeType === 'webinar' ? 'selected' : '' ?>>Webinar</option>
-                <option value="seminar" <?= $activeType === 'seminar' ? 'selected' : '' ?>>Seminar</option>
-            </select>
-        </div>
-
-        <div class="filter-group">
             <label class="filter-label" for="filter-category">Topik</label>
             <select id="filter-category" name="category" class="glass-select">
                 <option value="">Semua Topik</option>
