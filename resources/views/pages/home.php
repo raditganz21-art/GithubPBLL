@@ -33,7 +33,7 @@
         <?php if (auth_user() === null): ?>
             <div class="hero-actions">
                 <a class="btn btn-primary button" href="<?= e(url('/masuk')) ?>">Masuk / Daftar User</a>
-                <a class="btn btn-ghost button button-secondary" href="<?= e(url('/penyelenggara')) ?>">Direktori Penyelenggara</a>
+                <a class="btn btn-ghost button button-secondary" href="<?= e(url('/penyelenggara')) ?>">Daftar Penyelenggara</a>
             </div>
         <?php else: ?>
             <div class="hero-actions">
@@ -101,7 +101,7 @@
 </section>
 
 <section class="section provider-cta glass-panel">
-    <h2 style="margin-top:0;">Direktori penyelenggara</h2>
+    <h2 style="margin-top:0;">Daftar Penyelenggara</h2>
     <p style="color:var(--text-secondary);">Lihat kampus, organisasi, dan perusahaan penyelenggara yang sudah terverifikasi di CompHub.</p>
-    <a class="btn btn-ghost button button-secondary" href="<?= e(url('/penyelenggara')) ?>">Buka direktori penyelenggara</a>
+    <a class="btn btn-ghost button button-secondary" href="<?= e(url('/penyelenggara')) ?>">Cari daftar penyelenggara</a>
 </section>
