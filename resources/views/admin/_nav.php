@@ -5,7 +5,6 @@ $adminLinks = [
     '/admin/pengguna' => 'Pengguna',
     '/admin/moderasi' => 'Moderasi',
     '/admin/kegiatan' => 'Kegiatan',
-    '/admin/impor' => 'Impor',
     '/admin/penyedia' => 'Penyelenggara',
     '/admin/laporan' => 'Laporan',
     '/admin/audit' => 'Audit',
