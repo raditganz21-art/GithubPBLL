@@ -113,15 +113,11 @@ final class PdoEventRepository extends PdoRepository implements EventRepository
             $params['status'] = $filter->status;
         }
 
-        // Setiap kata dicari di judul atau nama penyelenggara, jadi "seminar himatika" tetap ketemu
-        $terms = preg_split('/\s+/', trim($filter->q), -1, PREG_SPLIT_NO_EMPTY) ?: [];
-        foreach (array_slice($terms, 0, 6) as $index => $term) {
-            $escapedTerm = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_substr($term, 0, 100));
-            $titleParam = 'keyword' . $index . 't';
-            $organizerParam = 'keyword' . $index . 'o';
-            $where[] = "(e.title ILIKE :{$titleParam} OR e.organizer_name ILIKE :{$organizerParam})";
-            $params[$titleParam] = '%' . $escapedTerm . '%';
-            $params[$organizerParam] = '%' . $escapedTerm . '%';
+        $keyword = trim($filter->q);
+        if ($keyword !== '') {
+            $escapedKeyword = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $keyword);
+            $where[] = 'e.title ILIKE :keyword';
+            $params['keyword'] = '%' . $escapedKeyword . '%';
         }
 
         $clause = implode(' AND ', $where);
@@ -425,11 +421,15 @@ final class PdoEventRepository extends PdoRepository implements EventRepository
     private function applyPublicFilters(array &$where, array &$params, CatalogFilter $filter): void
     {
         // Pencarian hanya memeriksa kolom judul kegiatan (e.title) secara case-insensitive
-        $keyword = trim($filter->q);
-        if ($keyword !== '') {
-            $escapedKeyword = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $keyword);
-            $where[] = 'e.title ILIKE :keyword';
-            $params['keyword'] = '%' . $escapedKeyword . '%';
+        // Setiap kata dicari di judul atau nama penyelenggara, jadi "seminar himatika" tetap ketemu
+        $terms = preg_split('/\s+/', trim($filter->q), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        foreach (array_slice($terms, 0, 6) as $index => $term) {
+            $escapedTerm = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_substr($term, 0, 100));
+            $titleParam = 'keyword' . $index . 't';
+            $organizerParam = 'keyword' . $index . 'o';
+            $where[] = "(e.title ILIKE :{$titleParam} OR e.organizer_name ILIKE :{$organizerParam})";
+            $params[$titleParam] = '%' . $escapedTerm . '%';
+            $params[$organizerParam] = '%' . $escapedTerm . '%';
         }
 
         if ($filter->category !== '') {
