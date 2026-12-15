@@ -53,6 +53,7 @@ switch ($command) {
         $db->transaction(static function (Database $database) use ($root): void {
             $database->exec((string) file_get_contents($root . '/database/schema.sql'));
             $database->exec((string) file_get_contents($root . '/database/seed/categories.sql'));
+            $database->exec((string) file_get_contents($root . '/database/seed/events-2026-12.sql'));
         });
         consoleLine('Migrasi selesai: ' . Config::get('app.database.database'));
         break;
