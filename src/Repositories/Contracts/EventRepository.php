@@ -15,6 +15,7 @@ interface EventRepository
     public function findLatestOpen(int $limit): array;
 
     /** @return list<array<string, mixed>> */
+    public function findClosingCompetitions(int $limit): array;
     public function findDeadlineSoon(int $limit): array;
 
     /** @return list<array<string, mixed>> */

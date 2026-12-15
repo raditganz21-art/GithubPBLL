@@ -26,7 +26,7 @@ final class HomeController extends Controller
         return $this->renderPage('pages/home', [
             'title' => 'Direktori Lomba Kampus',
             'latest' => $this->events->findLatestOpen(8),
-            'deadlineSoon' => $this->events->findDeadlineSoon(3),
+            'deadlineSoon' => $this->events->findClosingCompetitions(4),
             'categories' => $this->categories->allActive(),
             'openCount' => $this->events->countOpen(),
         ]);
