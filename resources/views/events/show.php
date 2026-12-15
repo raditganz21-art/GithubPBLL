@@ -74,8 +74,10 @@ $isApprovedEvent = ($event['status'] ?? '') === 'approved';
         <h2>Lanjutkan pendaftaran</h2>
         <p>Tautan resmi membuka situs di luar CompHub.</p>
         <a class="button" href="<?= e($registrationUrl) ?>" target="_blank" rel="noopener noreferrer">Lanjut ke pendaftaran</a>
-        <?php if ($sourceUrl !== ''): ?>
-            <a class="button button-secondary" href="<?= e($sourceUrl) ?>" target="_blank" rel="noopener noreferrer">Lihat sumber kegiatan</a>
+        <?php if ($isRegularUser): ?>
+            <a class="card-report-button" href="#form-laporan">Laporkan kegiatan</a>
+        <?php elseif (! is_array($currentUser)): ?>
+            <a class="card-report-button" href="<?= e(url('/masuk?next=' . rawurlencode('/kegiatan/' . ($event['slug'] ?? $event['id'])))) ?>">Laporkan kegiatan</a>
         <?php endif; ?>
         <?php if ($isBookmarked): ?>
             <p class="saved-note">Kegiatan ini tersimpan.</p>
