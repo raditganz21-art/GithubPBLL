@@ -12,6 +12,7 @@ $staticPosters = [
     'kti-kebijakan-publik-2026-2027' => 'assets/img/posters/kti-kebijakan-publik-2026-2027.png',
     'dnroboco-summo-bot-2027' => 'assets/img/posters/dnroboco-2027.png',
     'dnroboco-soccer-bot-2027' => 'assets/img/posters/dnroboco-2027.png',
+    'itc-ti-2027-ui-ux-design' => 'assets/img/posters/ui-ux-itc-ti-2027.png',
     'cyber-security-competition-darmajaya-2027' => 'assets/img/posters/cyber-security-darmajaya-2027.png',
     'itc-ti-2027-computer-network' => 'assets/img/posters/computer-network-itc-ti-2027.png',
     'itc-ti-2027-incident-response' => 'assets/img/posters/incident-response-itc-ti-2027.png',
