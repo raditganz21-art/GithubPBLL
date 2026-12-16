@@ -2,14 +2,9 @@
     <div class="auth-card">
         <p class="eyebrow">Portal Penyelenggara Kegiatan</p>
         <h1>Masuk Penyelenggara</h1>
-        <p class="muted-note" style="margin-bottom:1.25rem;">Khusus kampus, organisasi mahasiswa, dan perusahaan yang telah terverifikasi di CompHub.</p>
+        <p class="muted-note auth-intro">Khusus kampus, organisasi mahasiswa, dan perusahaan yang telah terverifikasi di CompHub.</p>
 
-        <div class="auth-tabs">
-            <a href="<?= e(url('/organizer/login')) ?>" class="btn btn-primary button">Masuk Penyelenggara</a>
-            <a href="<?= e(url('/organizer/register')) ?>" class="btn btn-ghost button button-secondary">Daftar Penyelenggara</a>
-        </div>
-
-        <form method="post" action="<?= e(url('/organizer/login')) ?>">
+        <form method="post" action="<?= e(url('/organizer/login')) ?>" class="auth-form">
             <?= csrf_field() ?>
 
             <div class="filter-group">
@@ -42,5 +37,7 @@
             <a href="<?= e(url('/lupa-sandi')) ?>">Lupa password?</a>
             <a href="<?= e(url('/masuk')) ?>">Masuk sebagai User</a>
         </div>
+
+        <p class="auth-register">Belum terdaftar? <a href="<?= e(url('/organizer/register')) ?>">Daftar Penyelenggara</a></p>
     </div>
 </section>
