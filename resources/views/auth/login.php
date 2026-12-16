@@ -4,11 +4,6 @@
         <h1>Masuk ke CompHub</h1>
         <p class="muted-note" style="margin-bottom:1.25rem;">Masuk menggunakan email dan password terdaftar. Hak akses ditentukan otomatis sesuai akun Anda.</p>
 
-        <div class="auth-tabs">
-            <a href="<?= e(url('/masuk')) ?>" class="btn btn-primary button">Masuk</a>
-            <a href="<?= e(url('/daftar')) ?>" class="btn btn-ghost button button-secondary">Buat Akun</a>
-        </div>
-
         <?php require dirname(__DIR__) . '/partials/form-errors.php'; ?>
 
         <form method="post" action="<?= e(url('/masuk')) ?>">
@@ -42,6 +37,7 @@
 
         <div class="auth-links">
             <a href="<?= e(url('/lupa-sandi')) ?>">Lupa password?</a>
+            <span class="muted-note">Belum punya akun? <a href="<?= e(url('/daftar')) ?>">Buat akun</a></span>
         </div>
 
         <hr style="border:0;border-top:1px solid rgba(255,255,255,0.14);margin:1.35rem 0;">
