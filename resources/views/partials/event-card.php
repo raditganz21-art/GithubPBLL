@@ -66,10 +66,12 @@ $savedState = ($isSaved ?? false) || in_array((int) ($event['id'] ?? 0), $savedI
                 <a class="bookmark-button" href="<?= e(url('/masuk?next=' . rawurlencode($detailPath))) ?>" aria-label="Masuk untuk menyimpan kegiatan" title="Masuk untuk menyimpan kegiatan">☆</a>
             <?php endif; ?>
 
-            <?php if ($isUser): ?>
-                <a class="card-report-button" href="<?= e($detailUrl) ?>#form-laporan" title="Laporkan kegiatan ini">Laporkan</a>
-            <?php else: ?>
-                <a class="card-report-button" href="<?= e(url('/masuk?next=' . rawurlencode($detailPath))) ?>" title="Masuk untuk melaporkan kegiatan">Laporkan</a>
+            <?php if (empty($hideReportButton)): ?>
+                <?php if ($isUser): ?>
+                    <a class="card-report-button" href="<?= e($detailUrl) ?>#form-laporan" title="Laporkan kegiatan ini">Laporkan</a>
+                <?php else: ?>
+                    <a class="card-report-button" href="<?= e(url('/masuk?next=' . rawurlencode($detailPath))) ?>" title="Masuk untuk melaporkan kegiatan">Laporkan</a>
+                <?php endif; ?>
             <?php endif; ?>
         </div>
     </div>

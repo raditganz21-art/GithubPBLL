@@ -66,7 +66,7 @@
     <?php else: ?>
         <div class="events-grid event-grid">
             <?php foreach ($latest as $event): ?>
-                <?php require dirname(__DIR__) . '/partials/event-card.php'; ?>
+                <?php $hideReportButton = true; require dirname(__DIR__) . '/partials/event-card.php'; ?>
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
@@ -85,7 +85,7 @@
     <?php else: ?>
         <div class="events-grid event-grid">
             <?php foreach ($deadlineSoon as $event): ?>
-                <?php require dirname(__DIR__) . '/partials/event-card.php'; ?>
+                <?php $hideReportButton = true; require dirname(__DIR__) . '/partials/event-card.php'; ?>
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
