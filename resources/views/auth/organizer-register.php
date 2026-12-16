@@ -2,14 +2,9 @@
     <div class="auth-card auth-card-wide">
         <p class="eyebrow">Verifikasi Kelembagaan</p>
         <h1>Daftar sebagai Penyelenggara</h1>
-        <p class="muted-note" style="margin-bottom:1.25rem;">Lengkapi identitas lembaga dan unggah surat keabsahan resmi (PDF) untuk diverifikasi oleh Administrator CompHub.</p>
+        <p class="muted-note auth-intro">Lengkapi identitas lembaga dan unggah surat keabsahan resmi (PDF) untuk diverifikasi oleh Administrator CompHub.</p>
 
-        <div class="auth-tabs">
-            <a href="<?= e(url('/organizer/login')) ?>" class="btn btn-ghost button button-secondary">Masuk Penyelenggara</a>
-            <a href="<?= e(url('/organizer/register')) ?>" class="btn btn-primary button">Daftar Penyelenggara</a>
-        </div>
-
-        <form method="post" action="<?= e(url('/organizer/register')) ?>" enctype="multipart/form-data">
+        <form method="post" action="<?= e(url('/organizer/register')) ?>" enctype="multipart/form-data" class="auth-form">
             <?= csrf_field() ?>
 
             <div class="filter-group">
@@ -63,8 +58,9 @@
         </form>
 
         <div class="auth-links">
-            <a href="<?= e(url('/organizer/login')) ?>">Sudah terdaftar? Masuk Penyelenggara</a>
             <a href="<?= e(url('/masuk')) ?>">Masuk sebagai User</a>
         </div>
+
+        <p class="auth-register">Sudah terdaftar? <a href="<?= e(url('/organizer/login')) ?>">Masuk Penyelenggara</a></p>
     </div>
 </section>
