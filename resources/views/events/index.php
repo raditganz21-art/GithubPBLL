@@ -62,7 +62,7 @@ $activeQuery = $filter->q !== '' ? $filter->q : (string) ($_GET['q'] ?? '');
                 </div>
             <?php else: ?>
                 <?php foreach ($events->items as $event): ?>
-                    <?php require dirname(__DIR__) . '/partials/event-card.php'; ?>
+                    <?php $hideReportButton = true; require dirname(__DIR__) . '/partials/event-card.php'; ?>
                 <?php endforeach; ?>
             <?php endif; ?>
         </div>
