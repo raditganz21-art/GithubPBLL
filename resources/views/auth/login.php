@@ -1,12 +1,12 @@
 <section class="auth-shell">
     <div class="auth-card">
-        <p class="eyebrow">Akun Pengguna &amp; Administrator</p>
+        <p class="eyebrow">Akun CompHub</p>
         <h1>Masuk ke CompHub</h1>
-        <p class="muted-note" style="margin-bottom:1.25rem;">Masuk menggunakan email dan password terdaftar. Hak akses ditentukan otomatis sesuai akun Anda.</p>
+        <p class="muted-note auth-intro">Masuk menggunakan email dan password terdaftar untuk melihat detail kegiatan.</p>
 
         <?php require dirname(__DIR__) . '/partials/form-errors.php'; ?>
 
-        <form method="post" action="<?= e(url('/masuk')) ?>">
+        <form method="post" action="<?= e(url('/masuk')) ?>" class="auth-form">
             <?= csrf_field() ?>
             <input type="hidden" name="next" value="<?= e((string) ($_GET['next'] ?? '')) ?>">
 
@@ -37,13 +37,14 @@
 
         <div class="auth-links">
             <a href="<?= e(url('/lupa-sandi')) ?>">Lupa password?</a>
-            <span class="muted-note">Belum punya akun? <a href="<?= e(url('/daftar')) ?>">Buat akun</a></span>
         </div>
 
-        <hr style="border:0;border-top:1px solid rgba(255,255,255,0.14);margin:1.35rem 0;">
+        <p class="auth-register">Belum punya akun? <a href="<?= e(url('/daftar')) ?>">Buat akun</a></p>
 
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
-            <span style="font-size:0.88rem;color:var(--text-secondary);">Ingin mempublikasikan lomba/webinar?</span>
+        <hr class="auth-divider">
+
+        <div class="auth-organizer">
+            <span class="auth-organizer-text">Ingin mempublikasikan lomba/webinar?</span>
             <a href="<?= e(url('/organizer/login')) ?>" class="btn btn-ghost button button-secondary button-small">Masuk / Daftar sebagai Penyelenggara</a>
         </div>
     </div>
