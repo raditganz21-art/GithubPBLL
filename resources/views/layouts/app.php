@@ -161,11 +161,7 @@ $navItems = [
                 <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="primary-nav">Menu</button>
                 <div class="nav-links" id="primary-nav" data-nav>
                     <?php foreach ($navItems as $href => $label): ?>
-                        <?php if (in_array($href, ['/lomba', '/webinar', '/seminar'], true)): ?>
-                            <span class="nav-static" aria-disabled="true"><?= e($label) ?></span>
-                        <?php else: ?>
-                            <a href="<?= e(url($href)) ?>" <?= $currentPath === $href ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
-                        <?php endif; ?>
+                        <a href="<?= e(url($href)) ?>" <?= $currentPath === $href ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
                     <?php endforeach; ?>
                     <form class="nav-search" method="get" action="<?= e(url('/kegiatan')) ?>" role="search">
                         <label class="visually-hidden" for="nav-q">Cari kegiatan</label>
