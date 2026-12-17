@@ -134,3 +134,10 @@ $router->post('/organizer/events', [OrganizerEventController::class, 'store'], [
 $router->get('/admin/providers/{id}/document', [AdminProviderController::class, 'streamVerificationDocument'], ['auth', 'active', 'role:admin']);
 
 $router->get('/organizer/status', [OrganizerAuthController::class, 'showStatus'])->name('organizer.status');
+
+// Dashboard & Pengajuan Kegiatan Penyelenggara Terverifikasi
+$router->get('/organizer/dashboard', [OrganizerDashboardController::class, 'index'], ['auth', 'active', 'role:provider']);
+$router->get('/organizer/events/create', [OrganizerEventController::class, 'create'], ['auth', 'active', 'role:provider']);
+$router->post('/organizer/events', [OrganizerEventController::class, 'store'], ['auth', 'active', 'role:provider', 'csrf']);
+$router->get('/organizer/events/{id}/edit', [OrganizerEventController::class, 'edit'], ['auth', 'active', 'role:provider']);
+$router->post('/organizer/events/{id}', [OrganizerEventController::class, 'update'], ['auth', 'active', 'role:provider', 'csrf']);

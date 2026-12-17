@@ -2078,3 +2078,61 @@ textarea,
   color: inherit;
   text-decoration: none;
 }
+
+/* Navbar Pill & Glow (Lomba, Webinar, Seminar, Penyelenggara) */
+.site-nav a,
+header nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 1.05rem;
+    border-radius: 999px;
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    background: rgba(30, 58, 108, 0.45);
+    color: #e2e8f0;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.site-nav a:hover,
+header nav a:hover {
+    border-color: rgba(147, 197, 253, 0.85);
+    background: rgba(37, 74, 138, 0.85);
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(96, 165, 250, 0.45);
+}
+
+.site-nav a.is-active,
+.site-nav a.active,
+.site-nav a[aria-current="page"],
+header nav a.is-active,
+header nav a.active,
+header nav a[aria-current="page"] {
+    border: 1.5px solid #6ea8fe;
+    background: linear-gradient(180deg, #274c82 0%, #1e3b68 100%);
+    color: #ffffff;
+    box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.25), 0 0 16px rgba(59, 130, 246, 0.65);
+}
+
+/* Input pencarian di dalam panel Filter Kegiatan */
+.filter-sidebar .filter-search-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+}
+
+.filter-sidebar .filter-search-input {
+    width: 100%;
+    padding: 0.6rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(15, 23, 42, 0.75);
+    color: #f8fafc;
+}
+
+.filter-sidebar .filter-search-input:focus {
+    outline: none;
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.25);
+}

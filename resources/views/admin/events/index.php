@@ -17,13 +17,6 @@ foreach ($events->items as $row) {
         || $deadline < $now;
 
     $row['_is_ended'] = $isEnded;
-
-    if ($phase === 'ongoing' && ($isEnded || (string) $row['status'] !== 'approved')) {
-        continue;
-    }
-    if ($phase === 'ended' && ! $isEnded) {
-        continue;
-    }
     $filteredItems[] = $row;
 }
 ?>
@@ -69,7 +62,7 @@ foreach ($events->items as $row) {
     <a href="<?= e(url('/admin/kegiatan')) ?>">Reset</a>
 </form>
 
-<p class="result-count"><?= count($filteredItems) ?> kegiatan ditampilkan.</p>
+<p class="result-count"><?= (int) $events->total ?> kegiatan ditemukan (menampilkan <?= count($filteredItems) ?> di halaman ini).</p>
 
 <?php if ($filteredItems === []): ?>
     <p class="empty-state">Tidak ada kegiatan yang cocok dengan filter pemantauan.</p>

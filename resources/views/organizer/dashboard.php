@@ -102,8 +102,9 @@ $tabs = [
                                     <?php endif; ?>
                                 </div>
                                 <?php if (! empty($item['rejection_reason'])): ?>
-                                    <div style="margin-top:0.45rem;padding:0.45rem 0.65rem;border-radius:8px;background:rgba(239,68,68,0.12);color:#FCA5A5;font-size:0.83rem;">
-                                        <strong>Alasan Penolakan:</strong> <?= e((string) $item['rejection_reason']) ?>
+                                    <?php $isRevision = (string) ($item['status'] ?? '') === 'changes_requested'; ?>
+                                    <div style="margin-top:0.45rem;padding:0.45rem 0.65rem;border-radius:8px;background:<?= $isRevision ? 'rgba(245,158,11,0.12)' : 'rgba(239,68,68,0.12)' ?>;color:<?= $isRevision ? '#FCD34D' : '#FCA5A5' ?>;font-size:0.83rem;">
+                                        <strong><?= $isRevision ? 'Catatan Revisi Admin:' : 'Alasan Penolakan:' ?></strong> <?= e((string) $item['rejection_reason']) ?>
                                     </div>
                                 <?php endif; ?>
                             </td>
@@ -137,7 +138,11 @@ $tabs = [
                             <td>
                                 <div><strong><?= (int) ($item['total_views'] ?? 0) ?></strong> klik</div>
                                 <div class="admin-meta"><strong><?= (int) ($item['total_bookmarks'] ?? 0) ?></strong> disimpan</div>
-                                <?php if ($group === 'rejected'): ?>
+                                <?php if ((string) ($item['status'] ?? '') === 'changes_requested'): ?>
+                                    <div style="margin-top:0.45rem;">
+                                        <a href="<?= e(url('/organizer/events/' . (int) $item['id'] . '/edit')) ?>" class="btn btn-primary button button-small">Revisi &amp; Upload Ulang</a>
+                                    </div>
+                                <?php elseif ($group === 'rejected'): ?>
                                     <div style="margin-top:0.35rem;">
                                         <a href="<?= e(url('/organizer/events/create')) ?>">Ajukan Ulang</a>
                                     </div>

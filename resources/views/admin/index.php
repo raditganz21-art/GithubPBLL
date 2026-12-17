@@ -58,9 +58,14 @@ $eventLabels = [
     </div>
     <div class="admin-status-list">
         <?php foreach ($eventLabels as $key => $label): ?>
-            <span class="status-badge <?= (int) ($eventStatuses[$key] ?? 0) > 0 ? 'status-open' : 'status-unknown' ?>">
+            <?php
+            $targetUrl = $key === 'expired'
+                ? url('/admin/kegiatan?phase=ended')
+                : url('/admin/kegiatan?status=' . $key);
+            ?>
+            <a href="<?= e($targetUrl) ?>" class="status-badge <?= (int) ($eventStatuses[$key] ?? 0) > 0 ? 'status-open' : 'status-unknown' ?>" style="text-decoration:none;">
                 <?= e($label) ?>: <?= (int) ($eventStatuses[$key] ?? 0) ?>
-            </span>
+            </a>
         <?php endforeach; ?>
     </div>
 </section>

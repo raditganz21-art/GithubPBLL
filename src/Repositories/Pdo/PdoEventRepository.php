@@ -143,6 +143,13 @@ final class PdoEventRepository extends PdoRepository implements EventRepository
             $params['status'] = $filter->status;
         }
 
+        $phase = trim((string) ($_GET['phase'] ?? ''));
+        if ($phase === 'ended') {
+            $where[] = "(e.status IN ('expired', 'archived', 'rejected') OR e.archived_at IS NOT NULL OR e.registration_deadline < now())";
+        } elseif ($phase === 'ongoing') {
+            $where[] = "(e.status = 'approved' AND e.archived_at IS NULL AND e.registration_deadline >= now())";
+        }
+
         if ($providerProfileId !== null) {
             $where[] = 'e.provider_profile_id = :provider_id';
             $params['provider_id'] = $providerProfileId;
@@ -150,6 +157,10 @@ final class PdoEventRepository extends PdoRepository implements EventRepository
 
         $this->applyPublicFilters($where, $params, $filter);
         $clause = implode(' AND ', $where);
+        $queryParams = $filter->query();
+        if (in_array($phase, ['ongoing', 'ended'], true)) {
+            $queryParams['phase'] = $phase;
+        }
 
         return $this->paginate(
             'SELECT count(*) AS total' . self::FROM . ' WHERE ' . $clause,
@@ -158,9 +169,10 @@ final class PdoEventRepository extends PdoRepository implements EventRepository
             $filter->page,
             20,
             '/admin/kegiatan',
-            $filter->query(),
+            $queryParams,
         );
     }
+
 
     public function paginateReviewQueue(int $perPage = 20): Paginator
     {
@@ -321,8 +333,17 @@ final class PdoEventRepository extends PdoRepository implements EventRepository
             $counts[(string) $row['status']] = (int) $row['total'];
         }
 
+        $endedRow = $this->database->selectOne(
+            "SELECT count(*) AS total FROM events
+             WHERE status IN ('expired', 'archived', 'rejected')
+                OR archived_at IS NOT NULL
+                OR registration_deadline < now()"
+        );
+        $counts['expired'] = (int) ($endedRow['total'] ?? $counts['expired']);
+
         return $counts;
     }
+
 
     public function findApprovedBySlug(string $slug): ?array
     {

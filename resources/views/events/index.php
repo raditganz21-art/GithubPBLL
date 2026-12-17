@@ -7,7 +7,6 @@
 /** @var App\Core\Paginator $events */
 
 $paginator = $events;
-$activeType = $filter->type !== '' ? $filter->type : ($eventType?->value ?? (string) ($_GET['type'] ?? ''));
 $activeQuery = $filter->q !== '' ? $filter->q : (string) ($_GET['q'] ?? '');
 ?>
 <div class="catalog-head">
@@ -16,34 +15,6 @@ $activeQuery = $filter->q !== '' ? $filter->q : (string) ($_GET['q'] ?? '');
         <h1><?= e($eventType?->label() ?? 'Semua kegiatan') ?></h1>
         <p class="muted-note">Temukan lomba, webinar, dan seminar kampus. Masuk untuk membuka detail dan tautan pendaftaran.</p>
     </div>
-</div>
-
-<div class="top-search-wrapper">
-    <form method="get" action="<?= e(url('/kegiatan')) ?>" class="search-glass-form" role="search">
-        <input
-            type="search"
-            name="q"
-            value="<?= e($activeQuery) ?>"
-            placeholder="Cari berdasarkan judul lomba, webinar, atau seminar..."
-            aria-label="Cari judul kegiatan"
-        >
-        <?php if ($activeType !== ''): ?>
-            <input type="hidden" name="type" value="<?= e($activeType) ?>">
-        <?php endif; ?>
-        <button type="submit" class="btn btn-primary button">Cari Kegiatan</button>
-    </form>
-
-    <nav class="category-pills" aria-label="Kategori Kegiatan">
-        <a href="<?= e(url('/kegiatan')) ?>" class="pill-btn <?= $activeType === '' ? 'is-active' : '' ?>">Semua</a>
-        <?php foreach ($types as $type): ?>
-            <a
-                href="<?= e(url('/kegiatan?type=' . rawurlencode($type->value))) ?>"
-                class="pill-btn <?= $activeType === $type->value ? 'is-active' : '' ?>"
-            >
-                <?= e($type->label()) ?>
-            </a>
-        <?php endforeach; ?>
-    </nav>
 </div>
 
 <div class="catalog-layout">
